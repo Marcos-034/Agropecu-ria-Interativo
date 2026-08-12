@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agropecuária — Atividades Interativas · 6º Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --verde:  #2d6a2f;
+  --verde-c:#52b788;
+  --terra:  #8b4513;
+  --terra-c:#c8721a;
+  --ouro:   #d4a017;
+  --creme:  #fdf8f0;
+  --escuro: #1c1208;
+  --cinza:  #6b5a4a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:#f5ede0;color:var(--escuro);min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1a3a1a,#2d6a2f,#1a3050);padding:28px 20px 20px;text-align:center}
+.header-badge{display:inline-block;background:rgba(212,160,23,.2);border:1px solid rgba(212,160,23,.5);border-radius:20px;padding:4px 16px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:#d4a017;margin-bottom:12px}
+.header h1{font-family:'Fredoka One',cursive;font-size:clamp(1.7rem,5vw,2.6rem);color:#fff;margin-bottom:6px}
+.header h1 span{color:#95d5b2}
+.header p{color:rgba(255,255,255,.75);font-size:.9rem}
+
+/* TABS */
+.tabs{display:flex;background:#fff;border-bottom:3px solid #e8dcc8;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow-x:auto}
+.tab-btn{flex:1;min-width:130px;padding:13px 10px;border:none;background:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;color:var(--cinza);cursor:pointer;transition:all .2s;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
+.tab-btn:hover{color:var(--escuro);background:var(--creme)}
+.tab-btn.ativo{color:var(--verde);border-bottom-color:var(--verde);background:var(--creme)}
+
+.aba{display:none;padding:24px 16px 56px;max-width:1060px;margin:0 auto}
+.aba.ativa{display:block}
+
+.sec-titulo{font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--escuro);margin-bottom:8px;padding-left:14px;border-left:5px solid var(--verde)}
+.sec-sub{font-size:.85rem;color:var(--cinza);margin-bottom:20px;padding-left:14px}
+
+/* ════════════════════════════════════════
+   ABA 1 — DE ONDE VEM O QUE EU COMO?
+════════════════════════════════════════ */
+.instrucao{background:#fff;border:2px solid #c8dcc8;border-radius:14px;padding:14px 18px;margin-bottom:22px;display:flex;gap:12px;align-items:flex-start}
+.instrucao .ico{font-size:1.8rem;flex-shrink:0}
+.instrucao p{font-size:.9rem;color:#2d4a2d;line-height:1.65}
+.instrucao strong{color:var(--verde)}
+
+/* CARDS DE ALIMENTO */
+.alimentos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:28px}
+
+.alimento-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);transition:transform .25s,box-shadow .25s}
+.alimento-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+
+.alimento-header{padding:16px 18px 12px;display:flex;align-items:center;gap:12px}
+.alimento-emoji{font-size:2.8rem;flex-shrink:0}
+.alimento-nome{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#fff}
+.alimento-sub{font-size:.75rem;color:rgba(255,255,255,.8);font-weight:700;margin-top:2px}
+
+.alimento-body{padding:12px 18px 18px}
+
+.campo-grupo{margin-bottom:10px}
+.campo-label{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--cinza);margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.campo-label span{font-size:.85rem}
+
+/* Radio buttons estilizados */
+.radio-row{display:flex;gap:6px;flex-wrap:wrap}
+.radio-opt{display:flex;align-items:center;gap:5px;background:var(--creme);border:1.5px solid #d4c4b0;border-radius:20px;padding:5px 12px;cursor:pointer;transition:all .2s;font-size:.8rem;font-weight:700;color:var(--cinza);user-select:none}
+.radio-opt:hover{border-color:var(--verde-c);color:var(--verde)}
+.radio-opt input{display:none}
+.radio-opt.selecionado{border-color:var(--verde);background:#f0fdf4;color:var(--verde)}
+.radio-opt.selecionado-b{border-color:var(--terra);background:#fdf3e3;color:var(--terra)}
+
+/* Textarea de resposta */
+.campo-textarea{width:100%;border:1.5px solid #d4c4b0;border-radius:10px;padding:8px 11px;font-family:'Nunito',sans-serif;font-size:.82rem;color:var(--escuro);resize:none;min-height:50px;outline:none;transition:border-color .2s;background:var(--creme)}
+.campo-textarea:focus{border-color:var(--verde-c)}
+.campo-textarea::placeholder{color:#b0a090}
+
+/* Botão verificar */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.btn{font-family:'Fredoka One',cursive;font-size:1rem;padding:11px 24px;border-radius:28px;border:none;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.btn-verde{background:var(--verde);color:#fff;box-shadow:0 4px 12px rgba(45,106,47,.3)}
+.btn-verde:hover{background:#1f4f21;transform:translateY(-2px)}
+.btn-outline{background:#fff;color:var(--verde);border:2px solid var(--verde)}
+.btn-outline:hover{background:var(--creme)}
+.btn-terra{background:var(--terra);color:#fff;box-shadow:0 4px 12px rgba(139,69,19,.3)}
+.btn-terra:hover{background:#6b340e;transform:translateY(-2px)}
+
+/* Resultado */
+.resultado{display:none;background:#fff;border:2px solid var(--verde-c);border-radius:18px;padding:22px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.07)}
+.resultado.show{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.resultado .r-emoji{font-size:3rem;margin-bottom:8px}
+.resultado h2{font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--escuro);margin-bottom:6px}
+.resultado p{font-size:.88rem;color:var(--cinza)}
+
+/* Dado IBGE */
+.dado-ibge{background:linear-gradient(135deg,#1a3a1a,#2d6a2f);border-radius:16px;padding:20px 22px;margin-bottom:24px;color:#fff}
+.dado-ibge h3{font-family:'Fredoka One',cursive;font-size:1.1rem;color:#95d5b2;margin-bottom:12px}
+.dado-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dado-item{background:rgba(255,255,255,.1);border-radius:10px;padding:12px;text-align:center}
+.dado-num{font-family:'Fredoka One',cursive;font-size:2rem;color:#d4a017;line-height:1}
+.dado-label{font-size:.75rem;color:rgba(255,255,255,.8);margin-top:4px;line-height:1.4}
+
+/* ════════════════════════════════════════
+   ABA 2 — CADEIA PRODUTIVA
+════════════════════════════════════════ */
+.cadeia-selector{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.cadeia-btn{font-family:'Fredoka One',cursive;font-size:.95rem;padding:10px 20px;border-radius:22px;border:2px solid;cursor:pointer;transition:all .2s;background:#fff}
+.cadeia-btn.ativo{color:#fff}
+
+.cadeia-wrap{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:24px}
+.cadeia-titulo{font-family:'Fredoka One',cursive;font-size:1.2rem;margin-bottom:6px}
+.cadeia-instrucao{font-size:.83rem;color:var(--cinza);margin-bottom:18px;line-height:1.6}
+
+/* Cards embaralhados */
+.etapas-embaralhadas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:20px}
+.etapa-card{background:var(--creme);border:2px solid #d4c4b0;border-radius:12px;padding:12px;cursor:grab;transition:all .2s;user-select:none;text-align:center}
+.etapa-card:hover:not(.colocada){border-color:var(--verde-c);background:#f0fdf4;transform:translateY(-3px)}
+.etapa-card.selecionada{border-color:var(--ouro);background:#fef9ec;box-shadow:0 0 0 3px rgba(212,160,23,.3)}
+.etapa-card.colocada{opacity:.5;cursor:default;background:#f0fdf4;border-color:#b7e4c7}
+.etapa-card.dragging{opacity:.4;transform:rotate(2deg) scale(1.05);cursor:grabbing}
+.etapa-emoji{font-size:1.8rem;margin-bottom:6px;display:block}
+.etapa-texto{font-size:.78rem;font-weight:700;color:var(--escuro);line-height:1.4}
+.etapa-tipo{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-top:4px;padding:2px 7px;border-radius:8px;display:inline-block}
+
+/* Slots da cadeia */
+.cadeia-slots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.slot-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.slot{width:130px;min-height:90px;border:2.5px dashed #d4c4b0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;cursor:pointer;transition:all .2s;background:var(--creme);text-align:center}
+.slot:hover{border-color:var(--verde-c);background:#f5fdf5}
+.slot.over{border-color:var(--verde);background:#f0fdf4;border-style:solid}
+.slot.correto{border-style:solid;border-color:#16a34a;background:#f0fdf4}
+.slot.errado{border-color:#dc2626;background:#fef2f2;animation:shake .4s ease}
+.slot.vazio-hint{font-size:.72rem;color:#b0a090;font-style:italic}
+.slot-num{font-family:'Fredoka One',cursive;font-size:.75rem;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px}
+.seta{font-size:1.4rem;color:#d4c4b0;flex-shrink:0;margin-top:28px}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.acerto-msg{display:none;text-align:center;padding:12px;border-radius:10px;font-size:.88rem;font-weight:700;margin-top:10px}
+.acerto-msg.show{display:block;animation:fadeUp .4s ease}
+
+/* Reflexão */
+.reflexao-box{background:linear-gradient(135deg,#1a3050,#2563a8);border-radius:16px;padding:18px 20px;color:#fff;margin-top:20px}
+.reflexao-titulo{font-family:'Fredoka One',cursive;font-size:1.05rem;color:#93c5fd;margin-bottom:12px}
+.reflexao-perguntas{display:grid;gap:8px}
+.ref-p{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 13px;font-size:.82rem;line-height:1.6;border-left:3px solid rgba(147,197,253,.5)}
+.ref-num{font-family:'Fredoka One',cursive;font-size:.75rem;color:#93c5fd;margin-bottom:3px}
+
+/* ════════════════════════════════════════
+   ABA 3 — PAISAGENS
+════════════════════════════════════════ */
+.paisagens-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px}
+.paisagem-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.08);transition:transform .25s}
+.paisagem-card:hover{transform:translateY(-4px)}
+.paisagem-img{height:160px;position:relative;overflow:hidden}
+.paisagem-img svg{width:100%;height:100%;display:block}
+.paisagem-periodo{position:absolute;top:10px;left:12px;background:rgba(0,0,0,.6);color:#fff;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:8px}
+.paisagem-body{padding:14px 16px 18px}
+.paisagem-titulo{font-family:'Fredoka One',cursive;font-size:1.1rem;margin-bottom:6px}
+.paisagem-desc{font-size:.8rem;color:var(--cinza);line-height:1.6}
+.paisagem-impacto{margin-top:8px;background:var(--creme);border-radius:8px;padding:7px 10px;font-size:.77rem;color:#4a3a2a;line-height:1.55;border-left:3px solid}
+
+footer{text-align:center;padding:16px;font-size:.72rem;color:var(--cinza);background:#fff;border-top:1px solid #e8dcc8;margin-top:40px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">🌾 Geografia · 6º Ano · SESC Araxá</div>
+  <h1>Agropecuária — <span>Campo à Mesa</span></h1>
+  <p>Prof. Marcos Vinicius Lemes de Paula · Aulas 5-6 (21/07) e 7-8 (23/07)</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn ativo" onclick="trocarAba('comida',this)">🍽️ De onde vem o que eu como?</button>
+  <button class="tab-btn" onclick="trocarAba('cadeia',this)">⛓️ Cadeia Produtiva</button>
+  <button class="tab-btn" onclick="trocarAba('paisagem',this)">🗺️ Transformação da Paisagem</button>
+</div>
+
+<!-- ═══════════ ABA 1 — COMIDA ═══════════ -->
+<div class="aba ativa" id="aba-comida">
+
+  <p class="sec-titulo">🍽️ De onde vem o que eu como?</p>
+  <p class="sec-sub">Investigue a origem de 6 alimentos do dia a dia e descubra como eles chegam até a sua mesa!</p>
+
+  <div class="instrucao">
+    <div class="ico">💡</div>
+    <p><strong>Como fazer:</strong> Para cada alimento, responda as perguntas clicando nas opções. Depois escreva como esse alimento <strong>transforma a paisagem</strong> do lugar onde é produzido. Ao final, clique em <strong>"Ver Gabarito"</strong>!</p>
+  </div>
+
+  <div class="alimentos-grid" id="grid-alimentos"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="resetarComida()">🔄 Recomeçar</button>
+    <button class="btn btn-verde" onclick="verGabarito()">📖 Ver Gabarito</button>
+  </div>
+
+  <div class="resultado" id="resultado-comida">
+    <div class="r-emoji" id="r-emoji-c">🌾</div>
+    <h2 id="r-titulo-c"></h2>
+    <p id="r-msg-c"></p>
+  </div>
+
+  <!-- Dados IBGE -->
+  <div class="dado-ibge" style="margin-top:24px">
+    <h3>📊 Dados que você precisa saber para o debate!</h3>
+    <div class="dado-grid">
+      <div class="dado-item">
+        <div class="dado-num">70%</div>
+        <div class="dado-label">dos alimentos da mesa do brasileiro vêm da <strong>agricultura familiar</strong></div>
+      </div>
+      <div class="dado-item">
+        <div class="dado-num">25%</div>
+        <div class="dado-label">das terras agrícolas são usadas pela <strong>agricultura familiar</strong></div>
+      </div>
+      <div class="dado-item">
+        <div class="dado-num">77%</div>
+        <div class="dado-label">dos estabelecimentos rurais do Brasil são de <strong>agricultura familiar</strong></div>
+      </div>
+      <div class="dado-item">
+        <div class="dado-num">10M</div>
+        <div class="dado-label">de pessoas empregadas na <strong>agricultura familiar</strong> — maior empregador rural</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;background:rgba(255,255,255,.1);border-radius:10px;padding:12px;font-size:.85rem;line-height:1.6">
+      💬 <strong style="color:#d4a017">Para debater:</strong> "O Brasil é o celeiro do mundo — isso é bom para todos?" A agricultura comercial (agronegócio) exporta muito, mas a familiar alimenta o país. Por que as duas são necessárias?
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ABA 2 — CADEIA PRODUTIVA ═══════════ -->
+<div class="aba" id="aba-cadeia">
+
+  <p class="sec-titulo">⛓️ Monte a Cadeia Produtiva!</p>
+  <p class="sec-sub">Escolha um produto e organize as etapas na ordem correta — do campo até você!</p>
+
+  <div class="cadeia-selector" id="cadeia-selector"></div>
+
+  <div class="cadeia-wrap">
+    <div class="cadeia-titulo" id="cad-titulo"></div>
+    <div class="cadeia-instrucao">
+      💡 <strong>Como jogar:</strong> Clique em uma etapa (fica com borda dourada) e depois clique no slot correto. Ou arraste diretamente. Monte a sequência do campo até o consumidor!
+    </div>
+
+    <!-- Etapas embaralhadas -->
+    <div style="font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--cinza);margin-bottom:8px">🃏 Etapas para organizar:</div>
+    <div class="etapas-embaralhadas" id="etapas-embaralhadas"></div>
+
+    <!-- Slots numerados -->
+    <div style="font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--cinza);margin-bottom:10px">📍 Coloque na ordem correta:</div>
+    <div class="cadeia-slots" id="cadeia-slots"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="resetarCadeia()">🔄 Embaralhar de novo</button>
+      <button class="btn btn-terra" onclick="mostrarGabaritoCadeia()">📖 Ver Gabarito</button>
+    </div>
+
+    <div class="acerto-msg" id="acerto-msg"></div>
+  </div>
+
+  <div class="reflexao-box">
+    <div class="reflexao-titulo">💬 Reflita depois de montar a cadeia</div>
+    <div class="reflexao-perguntas">
+      <div class="ref-p"><div class="ref-num">01</div>Em qual etapa da cadeia aparece o <strong>extrativismo</strong>? E a <strong>agroindústria</strong>?</div>
+      <div class="ref-p"><div class="ref-num">02</div>Como a paisagem muda em cada etapa — no campo, na fábrica e na cidade?</div>
+      <div class="ref-p"><div class="ref-num">03</div>Quantas pessoas participam da cadeia até o produto chegar até você? Quem ganha mais?</div>
+      <div class="ref-p"><div class="ref-num">04</div>Se a chuva acabar na região de produção, o que acontece com toda a cadeia?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ABA 3 — PAISAGENS ═══════════ -->
+<div class="aba" id="aba-paisagem">
+  <p class="sec-titulo">🗺️ Como a Agropecuária Transforma a Paisagem</p>
+  <p class="sec-sub">Compare como a paisagem muda com o tempo por causa da ação humana na agricultura e na pecuária.</p>
+  <div class="paisagens-grid" id="grid-paisagens"></div>
+
+  <div style="background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+    <div style="font-family:'Fredoka One',cursive;font-size:1.05rem;color:var(--escuro);margin-bottom:12px">✏️ Registre no caderno — O que você observou?</div>
+    <div style="display:grid;gap:10px">
+      <div style="background:var(--creme);border-left:4px solid var(--verde);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.83rem;color:#2d4a2a;font-weight:600;line-height:1.55">1. Descreva com suas palavras como a paisagem muda do cerrado original para a lavoura de soja. O que desaparece? O que aparece?</div>
+      <div style="background:var(--creme);border-left:4px solid var(--terra);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.83rem;color:#4a2a10;font-weight:600;line-height:1.55">2. Qual dos três momentos (cerrado, lavoura ou pasto) você acha que tem o maior impacto ambiental? Justifique.</div>
+      <div style="background:var(--creme);border-left:4px solid var(--ouro);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.83rem;color:#4a3810;font-weight:600;line-height:1.55">3. É possível produzir alimentos sem destruir a paisagem natural? O que seria necessário?</div>
+    </div>
+  </div>
+</div>
+
+<footer>Colégio SESC Araxá · Geografia 6º Ano · Prof. Marcos Vinicius Lemes de Paula · Offline · Chromebook</footer>
+
+<script>
+// ════════════════════════════════════════
+// ABA 1 — DADOS DOS ALIMENTOS
+// ════════════════════════════════════════
+const alimentos = [
+  {
+    emoji:"🍚", nome:"Arroz", sub:"O grão mais consumido do Brasil",
+    corH:"linear-gradient(135deg,#2d6a2f,#52b788)",
+    atividade:["Agricultura","Pecuária","Extrativismo"],
+    atividadeCorreta:"Agricultura",
+    tipo:["Familiar","Comercial","Ambas"],
+    tipoCorreto:"Ambas",
+    paisagem:"Arrozais inundam campos e várzeas de rios. Modifica completamente a paisagem original com diques, canais de irrigação e maquinário pesado.",
+    curiosidade:"O Brasil produz cerca de 11 milhões de toneladas de arroz por ano. O RS é o maior produtor — com lavouras que cobrem toda a Planície Gaúcha!"
+  },
+  {
+    emoji:"🥩", nome:"Carne Bovina", sub:"O Brasil é o maior exportador do mundo",
+    corH:"linear-gradient(135deg,#8b4513,#c8721a)",
+    atividade:["Agricultura","Pecuária","Extrativismo"],
+    atividadeCorreta:"Pecuária",
+    tipo:["Familiar","Comercial","Ambas"],
+    tipoCorreto:"Ambas",
+    paisagem:"Pastagens substituem florestas e cerrado. O pisoteio do gado compacta o solo e pode causar erosão. O Brasil tem mais de 200 milhões de cabeças de gado!",
+    curiosidade:"A pecuária bovina é a principal causa de desmatamento na Amazônia. Mas também é fundamental para o abastecimento de proteína do país."
+  },
+  {
+    emoji:"🥛", nome:"Leite", sub:"Presente no café da manhã de milhões de brasileiros",
+    corH:"linear-gradient(135deg,#1a3050,#2563a8)",
+    atividade:["Agricultura","Pecuária","Extrativismo"],
+    atividadeCorreta:"Pecuária",
+    tipo:["Familiar","Comercial","Ambas"],
+    tipoCorreto:"Ambas",
+    paisagem:"Propriedades leiteiras transformam campos em pastagens com gramíneas selecionadas, currais e ordenhadeiras. Minas Gerais é o maior produtor de leite do Brasil!",
+    curiosidade:"Araxá está no Triângulo Mineiro, uma das regiões leiteiras mais importantes de MG! A produção local abastece laticínios e cooperativas da região."
+  },
+  {
+    emoji:"🫘", nome:"Soja", sub:"A principal exportação do Brasil",
+    corH:"linear-gradient(135deg,#4a7c2f,#7ab648)",
+    atividade:["Agricultura","Pecuária","Extrativismo"],
+    atividadeCorreta:"Agricultura",
+    tipo:["Familiar","Comercial","Ambas"],
+    tipoCorreto:"Comercial",
+    paisagem:"Monocultura de soja substitui cerrado e florestas por enormes campos uniformes, sem diversidade. Exige maquinário pesado, agrotóxicos e modifica profundamente o solo.",
+    curiosidade:"O Brasil é o maior produtor de soja do mundo, superando os EUA! O Cerrado, onde fica Araxá, se tornou a principal área de expansão da soja."
+  },
+  {
+    emoji:"🍯", nome:"Mel", sub:"Produzido pelas abelhas — e pelas pessoas!",
+    corH:"linear-gradient(135deg,#8b6000,#d4a017)",
+    atividade:["Agricultura","Pecuária","Extrativismo"],
+    atividadeCorreta:"Extrativismo",
+    tipo:["Familiar","Comercial","Ambas"],
+    tipoCorreto:"Familiar",
+    paisagem:"A apicultura geralmente convive com a vegetação natural, pois as abelhas precisam de flores silvestres. É uma atividade que pode preservar a paisagem!",
+    curiosidade:"O Brasil é um dos maiores exportadores de mel orgânico do mundo. O Nordeste, com a caatinga, e o Sul, com matas de araucária, são os maiores produtores."
+  },
+  {
+    emoji:"🍠", nome:"Mandioca", sub:"A raiz que alimentou o Brasil há séculos",
+    corH:"linear-gradient(135deg,#7c3a00,#b85020)",
+    atividade:["Agricultura","Pecuária","Extrativismo"],
+    atividadeCorreta:"Agricultura",
+    tipo:["Familiar","Comercial","Ambas"],
+    tipoCorreto:"Familiar",
+    paisagem:"Cultivo em roças pequenas, muitas vezes em consórcio com outras plantas. Geralmente não usa agrotóxicos e preserva mais a estrutura do solo.",
+    curiosidade:"A mandioca é cultivada por povos indígenas há mais de 10.000 anos no Brasil! Hoje é base da alimentação de milhões de brasileiros — farofa, tapioca, beiju."
+  },
+];
+
+// Gabarito - atividade e tipo corretos
+const gabaritosComida = {
+  atividade: {"Arroz":"Agricultura","Carne Bovina":"Pecuária","Leite":"Pecuária","Soja":"Agricultura","Mel":"Extrativismo","Mandioca":"Agricultura"},
+  tipo: {"Arroz":"Ambas","Carne Bovina":"Ambas","Leite":"Ambas","Soja":"Comercial","Mel":"Familiar","Mandioca":"Familiar"},
+};
+
+function renderComida() {
+  document.getElementById('grid-alimentos').innerHTML = alimentos.map((a,i) => `
+    <div class="alimento-card">
+      <div class="alimento-header" style="background:${a.corH}">
+        <span class="alimento-emoji">${a.emoji}</span>
+        <div>
+          <div class="alimento-nome">${a.nome}</div>
+          <div class="alimento-sub">${a.sub}</div>
+        </div>
+      </div>
+      <div class="alimento-body">
+        <div class="campo-grupo">
+          <div class="campo-label"><span>⚙️</span> Qual atividade produziu este alimento?</div>
+          <div class="radio-row">
+            ${a.atividade.map(op=>`
+              <label class="radio-opt" id="at-${i}-${op}" onclick="selecionarRadio('at',${i},'${op}')">
+                <input type="radio" name="at-${i}" value="${op}"> ${op}
+              </label>`).join('')}
+          </div>
+        </div>
+        <div class="campo-grupo">
+          <div class="campo-label"><span>🏡</span> É agricultura familiar ou comercial?</div>
+          <div class="radio-row">
+            ${a.tipo.map(op=>`
+              <label class="radio-opt" id="tp-${i}-${op}" onclick="selecionarRadio('tp',${i},'${op}')">
+                <input type="radio" name="tp-${i}" value="${op}"> ${op}
+              </label>`).join('')}
+          </div>
+        </div>
+        <div class="campo-grupo">
+          <div class="campo-label"><span>🗺️</span> Como este alimento transforma a paisagem?</div>
+          <textarea class="campo-textarea" id="paisagem-${i}" placeholder="Escreva o que você sabe ou imagina..."></textarea>
+        </div>
+        <div id="dica-${i}" style="display:none;margin-top:8px;background:var(--creme);border-radius:8px;padding:8px 10px;font-size:.78rem;color:#4a3a2a;line-height:1.55;border-left:3px solid var(--verde)">
+          🌿 <strong>Sobre a paisagem:</strong> ${a.paisagem}<br><br>💡 <strong>Sabia que...</strong> ${a.curiosidade}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+const selecoes = {};
+function selecionarRadio(tipo, idx, val) {
+  if (!selecoes[idx]) selecoes[idx] = {};
+  selecoes[idx][tipo] = val;
+  // Atualizar visual
+  alimentos[idx][tipo==='at'?'atividade':'tipo'].forEach(op => {
+    const el = document.getElementById(`${tipo}-${idx}-${op}`);
+    el.classList.remove('selecionado','selecionado-b');
+  });
+  const el = document.getElementById(`${tipo}-${idx}-${val}`);
+  el.classList.add(tipo==='at'?'selecionado':'selecionado-b');
+}
+
+function verGabarito() {
+  let acertos = 0;
+  alimentos.forEach((a, i) => {
+    const s = selecoes[i] || {};
+    const atCerta = s.at === a.atividadeCorreta;
+    const tpCerta = s.tp === a.tipoCorreto;
+    if (atCerta) acertos++;
+    if (tpCerta) acertos++;
+    // Mostrar dica
+    document.getElementById(`dica-${i}`).style.display = 'block';
+    // Colorir respostas
+    [['at', a.atividade, a.atividadeCorreta], ['tp', a.tipo, a.tipoCorreto]].forEach(([tipo, ops, certa]) => {
+      ops.forEach(op => {
+        const el = document.getElementById(`${tipo}-${i}-${op}`);
+        el.classList.remove('selecionado','selecionado-b');
+        if (op === certa) el.style.background = '#f0fdf4', el.style.borderColor = '#16a34a', el.style.color = '#15803d';
+      });
+    });
+  });
+  const total = alimentos.length * 2;
+  const pct = Math.round(acertos / total * 100);
+  const el = document.getElementById('resultado-comida');
+  document.getElementById('r-emoji-c').textContent = pct >= 80 ? '🏆' : pct >= 60 ? '🎉' : '📚';
+  document.getElementById('r-titulo-c').textContent = pct >= 80 ? 'Muito bem!' : pct >= 60 ? 'Bom trabalho!' : 'Continue estudando!';
+  document.getElementById('r-msg-c').textContent = `Você acertou ${acertos} de ${total} respostas (${pct}%). Leia as informações sobre cada alimento e anote no caderno as transformações da paisagem!`;
+  el.classList.add('show');
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function resetarComida() {
+  Object.keys(selecoes).forEach(k => delete selecoes[k]);
+  renderComida();
+  document.getElementById('resultado-comida').classList.remove('show');
+}
+
+// ════════════════════════════════════════
+// ABA 2 — CADEIAS PRODUTIVAS
+// ════════════════════════════════════════
+const cadeias = [
+  {
+    id:'leite', nome:'🥛 Leite', cor:'#2563a8',
+    etapas:[
+      {emoji:'🐄', texto:'Criação do gado leiteiro na fazenda', tipo:'Pecuária', tipoCor:'#2d6a2f'},
+      {emoji:'🏠', texto:'Ordenha do leite (manual ou mecânica)', tipo:'Pecuária', tipoCor:'#2d6a2f'},
+      {emoji:'🚚', texto:'Transporte refrigerado para a fábrica', tipo:'Transporte', tipoCor:'#6b5a4a'},
+      {emoji:'🏭', texto:'Pasteurização na agroindústria (laticínio)', tipo:'Agroindústria', tipoCor:'#2563a8'},
+      {emoji:'📦', texto:'Embalagem e distribuição para o mercado', tipo:'Comércio', tipoCor:'#8b4513'},
+      {emoji:'🛒', texto:'Venda no supermercado e consumo', tipo:'Consumidor', tipoCor:'#c8721a'},
+    ]
+  },
+  {
+    id:'cana', nome:'🌿 Cana-de-Açúcar', cor:'#2d6a2f',
+    etapas:[
+      {emoji:'🌱', texto:'Plantio da cana nos canaviais', tipo:'Agricultura', tipoCor:'#2d6a2f'},
+      {emoji:'🚜', texto:'Colheita mecanizada da cana madura', tipo:'Agricultura', tipoCor:'#2d6a2f'},
+      {emoji:'🚛', texto:'Transporte da cana para a usina', tipo:'Transporte', tipoCor:'#6b5a4a'},
+      {emoji:'🏭', texto:'Moagem e produção de açúcar e etanol', tipo:'Agroindústria', tipoCor:'#2563a8'},
+      {emoji:'📦', texto:'Embalagem e distribuição', tipo:'Comércio', tipoCor:'#8b4513'},
+      {emoji:'⛽', texto:'Consumo: açúcar na mesa e etanol no carro', tipo:'Consumidor', tipoCor:'#c8721a'},
+    ]
+  },
+  {
+    id:'soja', nome:'🫘 Soja', cor:'#4a7c2f',
+    etapas:[
+      {emoji:'🌱', texto:'Plantio da soja no campo (cerrado/Centro-Oeste)', tipo:'Agricultura', tipoCor:'#2d6a2f'},
+      {emoji:'🚜', texto:'Colheita com colheitadeira de grande porte', tipo:'Agricultura', tipoCor:'#2d6a2f'},
+      {emoji:'🏗️', texto:'Secagem e armazenamento em silos', tipo:'Armazém', tipoCor:'#6b5a4a'},
+      {emoji:'🚢', texto:'Transporte para porto (exportação ou fábrica)', tipo:'Transporte', tipoCor:'#8b4513'},
+      {emoji:'🏭', texto:'Esmagamento: produção de óleo e farelo', tipo:'Agroindústria', tipoCor:'#2563a8'},
+      {emoji:'🛒', texto:'Venda: óleo de cozinha, ração animal, exportação', tipo:'Consumidor', tipoCor:'#c8721a'},
+    ]
+  },
+  {
+    id:'cafe', nome:'☕ Café', cor:'#6b3400',
+    etapas:[
+      {emoji:'🌸', texto:'Cultivo do café: plantio e floração nas fazendas', tipo:'Agricultura', tipoCor:'#2d6a2f'},
+      {emoji:'✋', texto:'Colheita dos frutos maduros (manual ou mecânica)', tipo:'Agricultura', tipoCor:'#2d6a2f'},
+      {emoji:'☀️', texto:'Secagem dos grãos ao sol (terreiros)', tipo:'Beneficiamento', tipoCor:'#8b4513'},
+      {emoji:'🏭', texto:'Torração e moagem na indústria de café', tipo:'Agroindústria', tipoCor:'#2563a8'},
+      {emoji:'📦', texto:'Embalagem, distribuição e exportação', tipo:'Comércio', tipoCor:'#8b4513'},
+      {emoji:'☕', texto:'Consumo: xícara de café na sua casa!', tipo:'Consumidor', tipoCor:'#c8721a'},
+    ]
+  },
+];
+
+let cadeiaAtual = 0;
+let slotSelecionado = null;
+let etapaSelecionada = null;
+let slotsPreenchidos = {};
+
+function renderSeletor() {
+  document.getElementById('cadeia-selector').innerHTML = cadeias.map((c,i) => `
+    <button class="cadeia-btn ${i===0?'ativo':''}"
+      style="border-color:${c.cor};${i===0?'background:'+c.cor+';color:#fff':''}"
+      onclick="selecionarCadeia(${i},this)">${c.nome}</button>`).join('');
+}
+
+function selecionarCadeia(idx, btn) {
+  cadeiaAtual = idx;
+  document.querySelectorAll('.cadeia-btn').forEach((b,i) => {
+    b.classList.remove('ativo');
+    b.style.background = '#fff';
+    b.style.color = cadeias[i].cor;
+  });
+  btn.classList.add('ativo');
+  btn.style.background = cadeias[idx].cor;
+  btn.style.color = '#fff';
+  renderCadeia();
+}
+
+function renderCadeia() {
+  slotsPreenchidos = {};
+  etapaSelecionada = null;
+  const c = cadeias[cadeiaAtual];
+  document.getElementById('cad-titulo').textContent = `Cadeia Produtiva: ${c.nome}`;
+  document.getElementById('cad-titulo').style.color = c.cor;
+
+  const embaralhadas = [...c.etapas].sort(() => Math.random() - .5);
+  document.getElementById('etapas-embaralhadas').innerHTML = embaralhadas.map((e,i) => `
+    <div class="etapa-card" id="etapa-${i}" draggable="true"
+         ondragstart="dragEtapa(event,${i})"
+         onclick="selecionarEtapa(${i})"
+         data-idx="${i}" data-original="${c.etapas.indexOf(e)}">
+      <span class="etapa-emoji">${e.emoji}</span>
+      <div class="etapa-texto">${e.texto}</div>
+      <span class="etapa-tipo" style="background:${e.tipoCor}22;color:${e.tipoCor}">${e.tipo}</span>
+    </div>`).join('');
+
+  document.getElementById('cadeia-slots').innerHTML = c.etapas.map((e,i) => `
+    <div class="slot-wrap">
+      <div class="slot-num">Etapa ${i+1}</div>
+      <div class="slot" id="slot-${i}"
+           ondragover="dragOver(event)" ondragleave="dragLeave(event)"
+           ondrop="dropSlot(event,${i})" onclick="slotClick(${i})">
+        <span class="slot-vazio-hint">Clique ou arraste aqui</span>
+      </div>
+    </div>
+    ${i < c.etapas.length-1 ? '<div class="seta">→</div>' : ''}`).join('');
+
+  document.getElementById('acerto-msg').classList.remove('show');
+  document.getElementById('acerto-msg').textContent = '';
+}
+
+function selecionarEtapa(idx) {
+  const card = document.getElementById(`etapa-${idx}`);
+  if (card.classList.contains('colocada')) return;
+  document.querySelectorAll('.etapa-card').forEach(c => c.classList.remove('selecionada'));
+  card.classList.add('selecionada');
+  etapaSelecionada = idx;
+}
+
+function slotClick(slotIdx) {
+  if (etapaSelecionada === null) return;
+  colocarNoSlot(etapaSelecionada, slotIdx);
+  etapaSelecionada = null;
+  document.querySelectorAll('.etapa-card').forEach(c => c.classList.remove('selecionada'));
+}
+
+function dragEtapa(e, idx) {
+  e.dataTransfer.setData('idx', idx);
+  document.getElementById(`etapa-${idx}`).classList.add('dragging');
+}
+function dragOver(e) { e.preventDefault(); e.currentTarget.classList.add('over'); }
+function dragLeave(e) { e.currentTarget.classList.remove('over'); }
+function dropSlot(e, slotIdx) {
+  e.preventDefault(); e.currentTarget.classList.remove('over');
+  const idx = parseInt(e.dataTransfer.getData('idx'));
+  document.getElementById(`etapa-${idx}`)?.classList.remove('dragging');
+  colocarNoSlot(idx, slotIdx);
+}
+
+function colocarNoSlot(etapaIdx, slotIdx) {
+  const c = cadeias[cadeiaAtual];
+  const card = document.getElementById(`etapa-${etapaIdx}`);
+  const slot = document.getElementById(`slot-${slotIdx}`);
+  const etapas = document.querySelectorAll('.etapa-card');
+  const original = parseInt(card.dataset.original);
+  const correto = original === slotIdx;
+
+  slot.classList.remove('correto','errado');
+  if (correto) {
+    const e = c.etapas[slotIdx];
+    slot.innerHTML = `<span style="font-size:1.6rem">${e.emoji}</span><div style="font-size:.72rem;font-weight:700;margin-top:4px;color:var(--escuro);line-height:1.3">${e.texto}</div><span class="etapa-tipo" style="background:${e.tipoCor}22;color:${e.tipoCor};margin-top:4px">${e.tipo}</span>`;
+    slot.classList.add('correto');
+    card.classList.add('colocada');
+    slotsPreenchidos[slotIdx] = true;
+    if (Object.keys(slotsPreenchidos).length === c.etapas.length) mostrarParabens();
+  } else {
+    slot.classList.add('errado');
+    setTimeout(() => slot.classList.remove('errado'), 600);
+  }
+}
+
+function mostrarParabens() {
+  const msg = document.getElementById('acerto-msg');
+  msg.textContent = '🎉 Parabéns! Você montou a cadeia completa! Agora identifique: em qual etapa está a agroindústria? E o extrativismo?';
+  msg.style.background = '#f0fdf4';
+  msg.style.color = '#15803d';
+  msg.style.border = '1.5px solid #16a34a';
+  msg.classList.add('show');
+}
+
+function mostrarGabaritoCadeia() {
+  const c = cadeias[cadeiaAtual];
+  c.etapas.forEach((e, i) => {
+    const slot = document.getElementById(`slot-${i}`);
+    slot.innerHTML = `<span style="font-size:1.6rem">${e.emoji}</span><div style="font-size:.72rem;font-weight:700;margin-top:4px;color:var(--escuro);line-height:1.3">${e.texto}</div><span class="etapa-tipo" style="background:${e.tipoCor}22;color:${e.tipoCor};margin-top:4px">${e.tipo}</span>`;
+    slot.classList.add('correto');
+  });
+  document.querySelectorAll('.etapa-card').forEach(c => c.classList.add('colocada'));
+  const msg = document.getElementById('acerto-msg');
+  msg.textContent = '📖 Gabarito completo! Agora registre no caderno: o que acontece em cada etapa e como a paisagem muda.';
+  msg.style.background = '#fdf8f0'; msg.style.color = '#8b4513'; msg.style.border = '1.5px solid #c8721a';
+  msg.classList.add('show');
+}
+
+function resetarCadeia() { renderCadeia(); }
+
+// ════════════════════════════════════════
+// ABA 3 — PAISAGENS (SVG)
+// ════════════════════════════════════════
+const paisagens = [
+  {
+    periodo:"Antes — Cerrado Original",
+    titulo:"Cerrado Nativo",
+    corBorda:"#2d6a2f",
+    desc:"Vegetação natural do cerrado: árvores retorcidas, gramíneas, grande biodiversidade. Solo fértil e rios cheios. Habitat de lobos-guarás, tamanduás e centenas de aves.",
+    impacto:"✅ Paisagem original com alto equilíbrio ecológico. O solo guarda água nas raízes profundas, alimentando nascentes e rios.",
+    impactoCor:"#2d6a2f",
+    svg:`<svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+  <rect width="320" height="160" fill="#c8a951"/>
+  <rect y="0" width="320" height="80" fill="#87ceeb"/>
+  <circle cx="280" cy="28" r="22" fill="#f39c12" opacity=".9"/>
+  <rect y="95" width="320" height="65" fill="#b8860b" opacity=".5"/>
+  <rect y="110" width="320" height="50" fill="#d4a853"/>
+  <g fill="#5d3a00">
+    <rect x="30" y="52" width="10" height="65" rx="4"/><line x1="35" y1="72" x2="14" y2="58" stroke="#5d3a00" stroke-width="6" stroke-linecap="round"/><line x1="35" y1="64" x2="54" y2="52" stroke="#5d3a00" stroke-width="5" stroke-linecap="round"/><ellipse cx="35" cy="50" rx="28" ry="18" fill="#6aaa2a" opacity=".9"/>
+    <rect x="120" y="45" width="11" height="72" rx="4"/><line x1="125" y1="68" x2="100" y2="54" stroke="#5d3a00" stroke-width="6" stroke-linecap="round"/><ellipse cx="125" cy="43" rx="30" ry="19" fill="#7abf2e" opacity=".9"/>
+    <rect x="220" y="50" width="10" height="68" rx="4"/><line x1="225" y1="70" x2="204" y2="56" stroke="#5d3a00" stroke-width="5" stroke-linecap="round"/><ellipse cx="225" cy="48" rx="26" ry="17" fill="#6aaa2a" opacity=".85"/>
+  </g>
+  <g stroke="#c8a000" stroke-width="1.8" opacity=".8">
+    <line x1="70" y1="118" x2="66" y2="100"/><line x1="90" y1="115" x2="93" y2="97"/><line x1="160" y1="117" x2="157" y2="99"/><line x1="185" y1="114" x2="188" y2="96"/><line x1="270" y1="116" x2="267" y2="98"/>
+  </g>
+  <ellipse cx="175" cy="130" rx="18" ry="8" fill="#a07030" opacity=".5"/>
+</svg>`
+  },
+  {
+    periodo:"Durante — Lavoura de Soja",
+    titulo:"Monocultura Comercial",
+    corBorda:"#8b4513",
+    desc:"O cerrado é derrubado e substituído por campos uniformes de soja. Máquinas pesadas, agrotóxicos e irrigação intensa. Paisagem sem diversidade — só uma cultura.",
+    impacto:"⚠️ Solo exposto entre safras causa erosão. Agrotóxicos contaminam rios. Aves e animais perdem habitat. Paisagem completamente transformada.",
+    impactoCor:"#8b4513",
+    svg:`<svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+  <rect width="320" height="160" fill="#d4b060"/>
+  <rect y="0" width="320" height="65" fill="#87ceeb"/>
+  <circle cx="280" cy="28" r="22" fill="#f39c12" opacity=".8"/>
+  <!-- linhas de plantio -->
+  <g fill="#5a8a30">
+    <rect x="0" y="90" width="320" height="70" fill="#8ab040" opacity=".4"/>
+    <line x1="0" y1="95" x2="320" y2="95" stroke="#6a9030" stroke-width="1.5"/>
+    <line x1="0" y1="108" x2="320" y2="108" stroke="#6a9030" stroke-width="1.5"/>
+    <line x1="0" y1="121" x2="320" y2="121" stroke="#6a9030" stroke-width="1.5"/>
+    <line x1="0" y1="134" x2="320" y2="134" stroke="#6a9030" stroke-width="1.5"/>
+    <line x1="0" y1="147" x2="320" y2="147" stroke="#6a9030" stroke-width="1.5"/>
+    <!-- plantas de soja -->
+    <g opacity=".9">
+      <line x1="20" y1="95" x2="20" y2="80" stroke="#5a8030" stroke-width="2"/><ellipse cx="20" cy="78" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="50" y1="95" x2="50" y2="78" stroke="#5a8030" stroke-width="2"/><ellipse cx="50" cy="76" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="80" y1="95" x2="80" y2="80" stroke="#5a8030" stroke-width="2"/><ellipse cx="80" cy="78" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="110" y1="95" x2="110" y2="79" stroke="#5a8030" stroke-width="2"/><ellipse cx="110" cy="77" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="140" y1="95" x2="140" y2="80" stroke="#5a8030" stroke-width="2"/><ellipse cx="140" cy="78" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="170" y1="95" x2="170" y2="79" stroke="#5a8030" stroke-width="2"/><ellipse cx="170" cy="77" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="200" y1="95" x2="200" y2="80" stroke="#5a8030" stroke-width="2"/><ellipse cx="200" cy="78" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="230" y1="95" x2="230" y2="78" stroke="#5a8030" stroke-width="2"/><ellipse cx="230" cy="76" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="260" y1="95" x2="260" y2="80" stroke="#5a8030" stroke-width="2"/><ellipse cx="260" cy="78" rx="6" ry="4" fill="#7ab030"/>
+      <line x1="290" y1="95" x2="290" y2="79" stroke="#5a8030" stroke-width="2"/><ellipse cx="290" cy="77" rx="6" ry="4" fill="#7ab030"/>
+    </g>
+  </g>
+  <!-- colheitadeira -->
+  <rect x="40" y="65" width="80" height="32" rx="4" fill="#e85a00"/>
+  <rect x="10" y="72" width="34" height="18" rx="2" fill="#c84000"/>
+  <circle cx="55" cy="98" r="9" fill="#333"/><circle cx="95" cy="98" r="9" fill="#333"/>
+  <!-- silo ao fundo -->
+  <rect x="250" y="42" width="22" height="50" rx="4" fill="#888"/>
+  <ellipse cx="261" cy="42" rx="11" ry="6" fill="#aaa"/>
+  <rect x="278" y="48" width="16" height="44" rx="3" fill="#999"/>
+  <ellipse cx="286" cy="48" rx="8" ry="5" fill="#bbb"/>
+</svg>`
+  },
+  {
+    periodo:"Depois — Pasto Degradado",
+    titulo:"Pecuária Extensiva",
+    corBorda:"#6b5a4a",
+    desc:"Após anos de uso intenso, o solo fica compactado pelo pisoteio do gado e erodido pelas chuvas. A vegetação original nunca mais se recupera sem intervenção humana.",
+    impacto:"🚨 Solo compactado e erodido, rios assoreados, biodiversidade quase zero. Recuperação leva décadas e é muito custosa. Principal causa de desmatamento na Amazônia.",
+    impactoCor:"#dc2626",
+    svg:`<svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+  <rect width="320" height="160" fill="#c8a060"/>
+  <rect y="0" width="320" height="65" fill="#c8d8e0"/>
+  <!-- céu nublado / seco -->
+  <ellipse cx="80" cy="25" rx="50" ry="18" fill="#ddd" opacity=".6"/>
+  <ellipse cx="200" cy="18" rx="60" ry="16" fill="#ccc" opacity=".5"/>
+  <!-- solo rachado degradado -->
+  <rect y="95" width="320" height="65" fill="#a07830"/>
+  <path d="M0 105 Q30 100 60 108 Q90 116 120 105" stroke="#8a6020" stroke-width="1.5" fill="none"/>
+  <path d="M140 110 Q170 104 200 112 Q230 120 260 108" stroke="#8a6020" stroke-width="1.5" fill="none"/>
+  <path d="M50 125 Q80 119 110 127 Q140 135 170 122" stroke="#7a5010" stroke-width="1.5" fill="none"/>
+  <!-- gramínea rala -->
+  <g stroke="#8a9030" stroke-width="1.5" opacity=".6">
+    <line x1="30" y1="100" x2="27" y2="88"/><line x1="55" y1="102" x2="57" y2="90"/>
+    <line x1="100" y1="98" x2="98" y2="86"/><line x1="160" y1="100" x2="162" y2="88"/>
+    <line x1="220" y1="99" x2="218" y2="87"/><line x1="280" y1="101" x2="282" y2="89"/>
+  </g>
+  <!-- vacas -->
+  <g fill="#8b5e3c">
+    <ellipse cx="80" cy="88" rx="22" ry="10"/>
+    <ellipse cx="98" cy="83" rx="10" ry="8"/>
+    <rect x="62" y="96" width="5" height="12" rx="2"/><rect x="72" y="97" width="5" height="12" rx="2"/>
+    <rect x="83" y="96" width="5" height="12" rx="2"/><rect x="93" y="97" width="5" height="12" rx="2"/>
+    <circle cx="104" cy="80" r="3" fill="#8b5e3c"/>
+  </g>
+  <g fill="#7a4e2c">
+    <ellipse cx="220" cy="85" rx="20" ry="9"/>
+    <ellipse cx="236" cy="81" rx="9" ry="7"/>
+    <rect x="205" y="92" width="5" height="11" rx="2"/><rect x="214" y="93" width="5" height="11" rx="2"/>
+    <rect x="223" y="92" width="5" height="11" rx="2"/><rect x="232" y="93" width="5" height="11" rx="2"/>
+  </g>
+  <!-- erosão / voçoroca -->
+  <path d="M140 160 Q150 130 160 115 Q170 130 180 160Z" fill="#6a4010" opacity=".7"/>
+  <!-- arame farpado -->
+  <line x1="0" y1="75" x2="320" y2="75" stroke="#888" stroke-width="1.5" stroke-dasharray="8,4"/>
+  <line x1="10" y1="68" x2="10" y2="82" stroke="#666" stroke-width="2.5"/>
+  <line x1="80" y1="68" x2="80" y2="82" stroke="#666" stroke-width="2.5"/>
+  <line x1="160" y1="68" x2="160" y2="82" stroke="#666" stroke-width="2.5"/>
+  <line x1="240" y1="68" x2="240" y2="82" stroke="#666" stroke-width="2.5"/>
+  <line x1="310" y1="68" x2="310" y2="82" stroke="#666" stroke-width="2.5"/>
+</svg>`
+  },
+];
+
+function renderPaisagens() {
+  document.getElementById('grid-paisagens').innerHTML = paisagens.map(p => `
+    <div class="paisagem-card">
+      <div class="paisagem-img">
+        ${p.svg}
+        <div class="paisagem-periodo">${p.periodo}</div>
+      </div>
+      <div class="paisagem-body">
+        <div class="paisagem-titulo" style="color:${p.corBorda}">${p.titulo}</div>
+        <div class="paisagem-desc">${p.desc}</div>
+        <div class="paisagem-impacto" style="border-color:${p.corBorda}">${p.impacto}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+// INIT E NAVEGAÇÃO
+// ════════════════════════════════════════
+function trocarAba(id, btn) {
+  document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
+  document.getElementById('aba-' + id).classList.add('ativa');
+  btn.classList.add('ativo');
+}
+
+renderComida();
+renderSeletor();
+renderCadeia();
+renderPaisagens();
+</script>
+</body>
+</html>

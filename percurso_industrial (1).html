@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Percurso Industrial — Tipos de Indústria</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',Arial,sans-serif;background:#1a1008;color:#e8dcc8}
+
+/* NAV */
+.nav{background:#1a1008;padding:12px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:2px solid rgba(245,166,35,.2)}
+.nav-titulo{color:#f5a623;font-family:'Bebas Neue',cursive;font-size:1.1rem;letter-spacing:1px;margin-right:8px}
+.btn{padding:7px 16px;border:none;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.8rem;cursor:pointer;transition:all .2s}
+.btn-a{background:#f5a623;color:#1a1008}.btn-a:hover{background:#d4891a}
+.btn-b{background:rgba(255,255,255,.1);color:#e8dcc8;border:1px solid rgba(255,255,255,.2)}.btn-b:hover{background:rgba(255,255,255,.18)}
+
+/* ABAS */
+.aba{display:none;padding:0 0 60px}
+.aba.ativa{display:block}
+
+/* ── CARTÕES DAS INDÚSTRIAS ── */
+.secao-titulo{font-family:'Bebas Neue',cursive;font-size:1.8rem;color:#f5a623;letter-spacing:2px;padding:24px 20px 4px;border-bottom:2px solid rgba(245,166,35,.2);margin-bottom:20px}
+.industrias-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:0 16px 16px}
+
+.ind-card{background:#2d1f0a;border:1.5px solid rgba(245,166,35,.18);border-radius:18px;overflow:hidden;transition:transform .25s,border-color .25s;page-break-inside:avoid}
+.ind-card:hover{transform:translateY(-5px);border-color:rgba(245,166,35,.5)}
+
+.ind-img{height:170px;position:relative;overflow:hidden}
+.ind-img svg{width:100%;height:100%;display:block}
+.ind-numero{position:absolute;top:10px;left:12px;background:rgba(0,0,0,.6);color:#f5a623;font-family:'Bebas Neue',cursive;font-size:1.5rem;padding:2px 10px;border-radius:8px;letter-spacing:1px}
+.ind-tipo-tag{position:absolute;top:10px;right:12px;background:rgba(0,0,0,.6);color:#e8dcc8;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;padding:3px 9px;border-radius:8px}
+
+.ind-body{padding:14px 16px 18px}
+.ind-nome{font-family:'Bebas Neue',cursive;font-size:1.4rem;letter-spacing:1px;margin-bottom:10px}
+.ind-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ind-info-bloco{background:rgba(0,0,0,.3);border-radius:8px;padding:8px 10px}
+.ind-info-label{font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;opacity:.6;margin-bottom:3px}
+.ind-info-valor{font-size:.82rem;font-weight:700;line-height:1.4}
+.ind-desc{font-size:.8rem;color:rgba(232,220,200,.75);line-height:1.55}
+.ind-curiosidade{margin-top:10px;background:rgba(245,166,35,.08);border-left:3px solid #f5a623;border-radius:0 8px 8px 0;padding:7px 10px;font-size:.78rem;color:rgba(232,220,200,.85);line-height:1.5}
+.ind-curiosidade strong{color:#f5a623}
+
+/* ── FICHA DE CAMPO ── */
+.ficha-pagina{width:210mm;min-height:297mm;background:white;color:#1a1008;padding:10mm 12mm 8mm;margin:20px auto;border-radius:8px}
+
+.ficha-cab{display:flex;align-items:center;gap:5mm;margin-bottom:5mm;padding-bottom:3mm;border-bottom:2.5px solid #b84a0c}
+.ficha-cab-ico{font-size:30pt;flex-shrink:0}
+.ficha-cab-escola{font-size:6.5pt;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:#b84a0c;margin-bottom:1.5mm}
+.ficha-cab-titulo{font-family:'Bebas Neue',cursive;font-size:16pt;color:#1a1008;letter-spacing:1px}
+.ficha-cab-sub{font-size:8pt;color:#52796f;margin-top:1mm;font-weight:600}
+
+.ficha-dados{display:grid;grid-template-columns:2fr 1fr 0.7fr;gap:3mm;margin-bottom:5mm}
+.ficha-campo-label{font-size:6.5pt;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#b84a0c;margin-bottom:1mm}
+.ficha-campo-linha{border-bottom:1.5px solid #e8c89a;min-height:6mm}
+
+.ficha-instrucao{background:#fdf3e3;border:1.5px solid #f5a623;border-radius:8px;padding:3mm 5mm;margin-bottom:4mm;font-size:7.5pt;color:#7a3808;line-height:1.6}
+.ficha-instrucao strong{color:#b84a0c}
+
+/* Tabela das estações */
+.ficha-tabela{width:100%;border-collapse:collapse;font-size:8pt;margin-bottom:4mm}
+.ficha-tabela th{background:#1a1008;color:#f5a623;padding:2.5mm 3mm;text-align:left;font-size:7pt;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+.ficha-tabela td{border:1px solid #e8c89a;padding:1.5mm 3mm;vertical-align:top}
+.ficha-tabela tr:nth-child(even) td{background:#fdf8f0}
+.ficha-tabela .est-num{font-family:'Bebas Neue',cursive;font-size:1.2rem;color:#b84a0c;text-align:center;width:7mm}
+.ficha-tabela .est-nome{font-weight:800;font-size:7.5pt;color:#1a1008;width:28mm}
+.ficha-tabela .campo-fill{min-height:8mm;width:auto}
+
+.ficha-sintese{margin-top:3mm}
+.ficha-sintese-titulo{font-family:'Bebas Neue',cursive;font-size:10pt;color:#b84a0c;letter-spacing:1px;margin-bottom:2mm;padding-left:3mm;border-left:3px solid #f5a623}
+.linha-resp{border-bottom:1.5px solid #e8c89a;min-height:7mm;margin-bottom:1.5mm}
+
+/* ── PAINEL COLETIVO ── */
+.painel-wrap{padding:20px 16px}
+.painel-card{background:#2d1f0a;border:1.5px solid rgba(245,166,35,.2);border-radius:16px;padding:20px;margin-bottom:16px}
+.painel-card-titulo{font-family:'Bebas Neue',cursive;font-size:1.2rem;color:#f5a623;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.painel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.painel-item{background:rgba(0,0,0,.3);border-radius:10px;padding:12px;text-align:center}
+.painel-item-ico{font-size:1.8rem;margin-bottom:6px}
+.painel-item-nome{font-size:.78rem;font-weight:800;color:#f5a623;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.painel-item-desc{font-size:.75rem;color:rgba(232,220,200,.75);line-height:1.5}
+
+.debate-perguntas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.deb-p{background:rgba(0,0,0,.3);border-radius:10px;padding:12px 14px;font-size:.82rem;color:#e8dcc8;line-height:1.55;border-left:3px solid #f5a623}
+.deb-num{font-family:'Bebas Neue',cursive;font-size:1.3rem;color:rgba(245,166,35,.4);margin-bottom:4px}
+
+.araxa-card{background:rgba(245,166,35,.08);border:1.5px solid rgba(245,166,35,.3);border-radius:12px;padding:14px 16px;margin-top:12px}
+.araxa-titulo{font-family:'Bebas Neue',cursive;font-size:1rem;color:#f5a623;letter-spacing:1px;margin-bottom:8px}
+.araxa-tag{display:inline-block;background:rgba(245,166,35,.2);color:#f5a623;font-size:.68rem;font-weight:800;padding:3px 10px;border-radius:10px;margin:3px;text-transform:uppercase;letter-spacing:.5px}
+
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:white}
+  .nav,.btn{display:none!important}
+  .aba{display:block!important}
+  .ficha-pagina{margin:0;page-break-after:always;box-shadow:none;border-radius:0}
+  .industrias-grid{grid-template-columns:repeat(2,1fr)}
+  .ind-card{page-break-inside:avoid;break-inside:avoid}
+}
+@media screen{
+  .ficha-pagina{box-shadow:0 4px 24px rgba(0,0,0,.3)}
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <span class="nav-titulo">⚙️ Percurso Industrial</span>
+  <button class="btn btn-a" onclick="abrirAba('cartoes',this)">🏭 Cartões das Indústrias</button>
+  <button class="btn btn-b" onclick="abrirAba('ficha',this)">📋 Ficha de Campo</button>
+  <button class="btn btn-b" onclick="abrirAba('painel',this)">📊 Painel Coletivo</button>
+  <button class="btn btn-b" onclick="window.print()" style="margin-left:auto">🖨️ Imprimir</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ABA 1 — CARTÕES DAS INDÚSTRIAS
+═══════════════════════════════════════ -->
+<div class="aba ativa" id="aba-cartoes">
+
+<div class="secao-titulo">🇧🇷 INDÚSTRIAS BRASILEIRAS</div>
+<div class="industrias-grid" id="grid-br"></div>
+
+<div class="secao-titulo">🌐 INDÚSTRIAS MUNDIAIS</div>
+<div class="industrias-grid" id="grid-mundo"></div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     ABA 2 — FICHA DE CAMPO
+═══════════════════════════════════════ -->
+<div class="aba" id="aba-ficha">
+
+<!-- FICHA PÁGINA 1 — Estações 1 a 6 -->
+<div class="ficha-pagina">
+  <div class="ficha-cab">
+    <div class="ficha-cab-ico">⚙️</div>
+    <div>
+      <div class="ficha-cab-escola">Colégio SESC Araxá · Geografia 6º Ano · Prof. Marcos Vinicius Lemes de Paula</div>
+      <div class="ficha-cab-titulo">Percurso Industrial — Ficha de Campo</div>
+      <div class="ficha-cab-sub">Classifique cada indústria por tipo, produto e matéria-prima utilizada</div>
+    </div>
+  </div>
+
+  <div class="ficha-dados">
+    <div><div class="ficha-campo-label">Nome do(a) Aluno(a)</div><div class="ficha-campo-linha"></div></div>
+    <div><div class="ficha-campo-label">Turma</div><div class="ficha-campo-linha"></div></div>
+    <div><div class="ficha-campo-label">Data</div><div class="ficha-campo-linha"></div></div>
+  </div>
+
+  <div class="ficha-instrucao">
+    <strong>Como fazer:</strong> Percorra cada estação. Para cada cartão de indústria, leia as informações e preencha a tabela abaixo com suas próprias palavras. Classifique o <strong>Tipo de Indústria</strong> (extrativa, de transformação/base, bens de consumo ou alta tecnologia), o <strong>Produto que fabrica</strong> e a <strong>Matéria-prima</strong> que usa.
+  </div>
+
+  <table class="ficha-tabela">
+    <thead>
+      <tr>
+        <th style="width:7mm">#</th>
+        <th style="width:28mm">Nome da Indústria</th>
+        <th>Tipo de Indústria</th>
+        <th>Produto Gerado</th>
+        <th>Matéria-Prima Utilizada</th>
+        <th style="width:18mm">Setor da Economia</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="est-num">01</td><td class="est-nome">Mineradora<br><span style="font-size:6.5pt;font-weight:400;color:#888">(Nióbio/Minério)</span></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+      <tr><td class="est-num">02</td><td class="est-nome">Siderúrgica<br><span style="font-size:6.5pt;font-weight:400;color:#888">(Aço)</span></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+      <tr><td class="est-num">03</td><td class="est-nome">Têxtil<br><span style="font-size:6.5pt;font-weight:400;color:#888">(Tecidos/Roupas)</span></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+      <tr><td class="est-num">04</td><td class="est-nome">Alimentícia<br><span style="font-size:6.5pt;font-weight:400;color:#888">(Alimentos)</span></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+      <tr><td class="est-num">05</td><td class="est-nome">Automobilística<br><span style="font-size:6.5pt;font-weight:400;color:#888">(Carros)</span></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+      <tr><td class="est-num">06</td><td class="est-nome">Química/<br>Petroquímica</td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+      <tr><td class="est-num">07</td><td class="est-nome">Farmacêutica<br><span style="font-size:6.5pt;font-weight:400;color:#888">(Remédios)</span></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+      <tr><td class="est-num">08</td><td class="est-nome">Eletroeletrônica<br><span style="font-size:6.5pt;font-weight:400;color:#888">(Eletrônicos)</span></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td><td class="campo-fill"></td></tr>
+    </tbody>
+  </table>
+
+  <!-- Referência de tipos -->
+  <div style="background:#fdf3e3;border:1px solid #f5a623;border-radius:8px;padding:3mm 5mm;margin-bottom:4mm">
+    <div style="font-size:7pt;font-weight:800;color:#b84a0c;text-transform:uppercase;letter-spacing:1px;margin-bottom:2mm">📚 Referência — Tipos de Indústria</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2mm;font-size:7pt;color:#3d2010">
+      <div><strong style="color:#b84a0c">Extrativa:</strong> extrai recursos da natureza (mineração, madeira, petróleo)</div>
+      <div><strong style="color:#b84a0c">De Base / Transformação:</strong> transforma matéria-prima bruta (siderurgia, química)</div>
+      <div><strong style="color:#b84a0c">Bens de Consumo:</strong> faz produtos para o consumidor final (alimentos, roupas, remédios)</div>
+      <div><strong style="color:#b84a0c">Alta Tecnologia:</strong> usa ciência avançada (eletrônicos, aeroespacial, farmacêutica)</div>
+    </div>
+  </div>
+
+  <div class="ficha-sintese">
+    <div class="ficha-sintese-titulo">✏️ Síntese Individual</div>
+    <div style="font-size:7.5pt;color:#7a3808;margin-bottom:2mm;font-weight:700">1. Qual indústria você achou mais interessante? Por quê?</div>
+    <div class="linha-resp"></div><div class="linha-resp"></div>
+    <div style="font-size:7.5pt;color:#7a3808;margin:3mm 0 2mm;font-weight:700">2. Que tipos de indústria existem em Araxá? Justifique sua resposta.</div>
+    <div class="linha-resp"></div><div class="linha-resp"></div>
+    <div style="font-size:7.5pt;color:#7a3808;margin:3mm 0 2mm;font-weight:700">3. Por que o nióbio é tão importante para a indústria? Pesquise ou use o que sabe!</div>
+    <div class="linha-resp"></div><div class="linha-resp"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     ABA 3 — PAINEL COLETIVO
+═══════════════════════════════════════ -->
+<div class="aba" id="aba-painel">
+<div class="painel-wrap">
+
+  <div class="painel-card">
+    <div class="painel-card-titulo">📊 Como Montar o Painel Coletivo</div>
+    <div style="font-size:.85rem;color:rgba(232,220,200,.8);line-height:1.7;margin-bottom:12px">
+      Cada grupo escreve o nome da indústria em um cartão e fixa no painel da sala, organizando por <strong style="color:#f5a623">tipo de indústria</strong>. Em seguida, adicionam post-its com o produto e a matéria-prima. O painel final mostra a diversidade industrial do mundo — e de Araxá!
+    </div>
+    <div class="painel-grid">
+      <div class="painel-item"><div class="painel-item-ico">⛏️</div><div class="painel-item-nome">Extrativa</div><div class="painel-item-desc">Mineradora, petróleo, madeireira, pesca industrial</div></div>
+      <div class="painel-item"><div class="painel-item-ico">🔩</div><div class="painel-item-nome">De Base</div><div class="painel-item-desc">Siderúrgica, petroquímica, cimento, alumínio</div></div>
+      <div class="painel-item"><div class="painel-item-ico">🛒</div><div class="painel-item-nome">Bens de Consumo</div><div class="painel-item-desc">Alimentícia, têxtil, calçados, móveis, remédios</div></div>
+      <div class="painel-item"><div class="painel-item-ico">💡</div><div class="painel-item-nome">Alta Tecnologia</div><div class="painel-item-desc">Eletroeletrônica, aeroespacial, biotecnologia</div></div>
+    </div>
+  </div>
+
+  <div class="painel-card">
+    <div class="painel-card-titulo">⚙️ Araxá e a Indústria — Debate em Sala</div>
+    <div class="araxa-card">
+      <div class="araxa-titulo">🏙️ Indústrias Presentes em Araxá — MG</div>
+      <div style="font-size:.82rem;color:rgba(232,220,200,.8);line-height:1.6;margin-bottom:10px">
+        Araxá é uma cidade única no mundo por sua riqueza mineral. Explore os tipos de indústria presentes no município:
+      </div>
+      <div>
+        <span class="araxa-tag">⛏️ CBMM — Nióbio (maior produtor mundial)</span>
+        <span class="araxa-tag">⛏️ Copebrás — Fosfato e Fertilizantes</span>
+        <span class="araxa-tag">⛏️ Anglo American — Nióbio e Fosfato</span>
+        <span class="araxa-tag">🥛 Laticínios (Cooperativas leiteiras)</span>
+        <span class="araxa-tag">🏗️ Construção Civil</span>
+        <span class="araxa-tag">🏥 Serviços de Saúde (Termas)</span>
+        <span class="araxa-tag">🌾 Agroindústria — Cana e Soja</span>
+        <span class="araxa-tag">🏨 Turismo e Hospitalidade</span>
+      </div>
+    </div>
+    <div class="debate-perguntas">
+      <div class="deb-p"><div class="deb-num">01</div>Por que Araxá é tão importante para a indústria mundial? Qual recurso natural faz isso acontecer?</div>
+      <div class="deb-p"><div class="deb-num">02</div>O nióbio é extraído em Araxá e exportado. Para que ele é usado nas indústrias do mundo?</div>
+      <div class="deb-p"><div class="deb-num">03</div>Araxá tem mais indústria extrativa ou de bens de consumo? Por que isso acontece?</div>
+      <div class="deb-p"><div class="deb-num">04</div>Que outros tipos de indústria poderiam se instalar em Araxá? O que seria necessário para isso?</div>
+      <div class="deb-p"><div class="deb-num">05</div>A extração de minério traz riqueza. Mas quais são os impactos ambientais e sociais que ela pode causar?</div>
+      <div class="deb-p"><div class="deb-num">06</div>Se a reserva de nióbio acabar um dia, o que Araxá poderia fazer para manter sua economia?</div>
+    </div>
+  </div>
+
+  <div class="painel-card">
+    <div class="painel-card-titulo">📋 Roteiro do Professor</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:rgba(0,0,0,.25);border-radius:10px;padding:12px">
+        <div style="font-size:.78rem;font-weight:800;color:#f5a623;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">⏱️ Etapa 1 — Percurso (15 min)</div>
+        <div style="font-size:.8rem;color:rgba(232,220,200,.8);line-height:1.6">
+          Fixe os cartões pelo corredor/pátio (1 por estação). Divida em grupos de 4. Cada grupo percorre todas as estações com a ficha. Estabeleça 2 min por estação.
+        </div>
+      </div>
+      <div style="background:rgba(0,0,0,.25);border-radius:10px;padding:12px">
+        <div style="font-size:.78rem;font-weight:800;color:#f5a623;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">⏱️ Etapa 2 — Painel (15 min)</div>
+        <div style="font-size:.8rem;color:rgba(232,220,200,.8);line-height:1.6">
+          De volta à sala, cada grupo apresenta uma indústria e fixa no painel por tipo. Corrija coletivamente as classificações. Monte o mapa mental no quadro.
+        </div>
+      </div>
+      <div style="background:rgba(0,0,0,.25);border-radius:10px;padding:12px">
+        <div style="font-size:.78rem;font-weight:800;color:#f5a623;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">⏱️ Etapa 3 — Debate Araxá (20 min)</div>
+        <div style="font-size:.8rem;color:rgba(232,220,200,.8);line-height:1.6">
+          Use as 6 perguntas do debate sobre Araxá. Comece com: "Quem já foi perto da mina do nióbio?" Conecte o conteúdo com a realidade local dos alunos.
+        </div>
+      </div>
+      <div style="background:rgba(0,0,0,.25);border-radius:10px;padding:12px">
+        <div style="font-size:.78rem;font-weight:800;color:#f5a623;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">📝 Avaliação Formativa</div>
+        <div style="font-size:.8rem;color:rgba(232,220,200,.8);line-height:1.6">
+          Ficha de campo preenchida (classificação correta). Participação no debate. Síntese individual escrita. Para alunos com laudo: ficha adaptada com múltipla escolha.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ─── DADOS DAS INDÚSTRIAS ───────────────────────────────────────
+
+const industriasBR = [
+  {
+    num:"01", nome:"Mineradora", pais:"🇧🇷 Brasil — Minas Gerais / Araxá",
+    tipo:"Extrativa Mineral", corTipo:"b84a0c",
+    produto:"Minério de ferro, nióbio, bauxita, fosfato",
+    materia:"Rocha e solo — extraídos do subsolo",
+    setor:"Primário / Secundário",
+    desc:"Extrai minerais diretamente do solo e das rochas. O Brasil é um dos maiores produtores mundiais de minério de ferro e nióbio. Araxá abriga a maior reserva de nióbio do mundo!",
+    curiosidade:"O nióbio extraído em Araxá pela CBMM é usado no aço dos carros, aviões e pontes do mundo inteiro. O Brasil produz 92% do nióbio mundial!",
+    corFundo:"3d1a00", corNome:"f5a623",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#3d1a00"/>
+  <rect y="110" width="340" height="60" fill="#2a1000"/>
+  <!-- montanha com mina -->
+  <polygon points="0,110 80,40 160,110" fill="#5a3a10"/>
+  <polygon points="60,110 140,55 220,110" fill="#4a2a08"/>
+  <polygon points="150,110 220,50 290,110" fill="#6a4a18"/>
+  <!-- entrada da mina -->
+  <rect x="90" y="82" width="26" height="28" fill="#1a0800"/>
+  <polygon points="90,82 103,70 116,82" fill="#2a1000"/>
+  <!-- trilho -->
+  <line x1="60" y1="125" x2="280" y2="125" stroke="#888" stroke-width="2"/>
+  <line x1="60" y1="132" x2="280" y2="132" stroke="#888" stroke-width="2"/>
+  <line x1="80" y1="120" x2="80" y2="137" stroke="#666" stroke-width="3"/>
+  <line x1="110" y1="120" x2="110" y2="137" stroke="#666" stroke-width="3"/>
+  <line x1="140" y1="120" x2="140" y2="137" stroke="#666" stroke-width="3"/>
+  <line x1="170" y1="120" x2="170" y2="137" stroke="#666" stroke-width="3"/>
+  <!-- vagonete -->
+  <rect x="180" y="108" width="35" height="18" rx="2" fill="#7a4a20"/>
+  <circle cx="188" cy="128" r="5" fill="#333"/><circle cx="208" cy="128" r="5" fill="#333"/>
+  <!-- minerais brilhando -->
+  <circle cx="220" cy="65" r="6" fill="#f5a623" opacity=".8"/>
+  <circle cx="240" cy="72" r="4" fill="#f5a623" opacity=".6"/>
+  <circle cx="260" cy="60" r="5" fill="#f5a623" opacity=".7"/>
+  <!-- guindaste -->
+  <line x1="290" y1="20" x2="290" y2="110" stroke="#888" stroke-width="4"/>
+  <line x1="270" y1="20" x2="310" y2="20" stroke="#888" stroke-width="3"/>
+  <line x1="290" y1="20" x2="290" y2="55" stroke="#f5a623" stroke-width="1.5" stroke-dasharray="3,3"/>
+  <!-- céu -->
+  <rect y="0" width="340" height="40" fill="#1a0800"/>
+  <text x="10" y="30" font-family="Arial" font-size="11" font-weight="bold" fill="#f5a623">⛏️ MINERADORA</text>
+</svg>`
+  },
+  {
+    num:"02", nome:"Siderúrgica", pais:"🇧🇷 Brasil — Vale do Aço / MG",
+    tipo:"Indústria de Base", corTipo:"4a90d9",
+    produto:"Aço, ferro-gusa, lingotes metálicos",
+    materia:"Minério de ferro + carvão vegetal/coque",
+    setor:"Secundário",
+    desc:"Transforma minério de ferro em aço — material essencial para a construção civil, carros, navios e pontes. O Brasil é um dos maiores produtores de aço do mundo.",
+    curiosidade:"A Usiminas e a CSN são as maiores siderúrgicas do Brasil, localizadas em MG e RJ. Um carro comum usa cerca de 900 kg de aço!",
+    corFundo:"0a1a3d", corNome:"74b9d8",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#0a1a3d"/>
+  <rect y="120" width="340" height="50" fill="#050d1a"/>
+  <!-- alto-forno -->
+  <rect x="40" y="30" width="70" height="100" rx="4" fill="#1a3a6a"/>
+  <rect x="50" y="18" width="12" height="20" fill="#0d2a50"/>
+  <rect x="70" y="14" width="12" height="24" fill="#0d2a50"/>
+  <rect x="90" y="20" width="12" height="18" fill="#0d2a50"/>
+  <!-- fogo/calor saindo -->
+  <ellipse cx="56" cy="14" rx="8" ry="6" fill="#f5a623" opacity=".7"/>
+  <ellipse cx="76" cy="10" rx="9" ry="7" fill="#e85a00" opacity=".6"/>
+  <ellipse cx="96" cy="16" rx="8" ry="6" fill="#f5a623" opacity=".7"/>
+  <!-- metal líquido fluindo -->
+  <path d="M110 80 Q140 85 160 75 Q180 65 200 80 L200 100 Q180 90 160 100 Q140 110 110 100Z" fill="#e85a00" opacity=".8"/>
+  <path d="M110 80 Q140 75 160 65 Q180 55 200 70" stroke="#f5a623" stroke-width="2.5" fill="none" opacity=".8"/>
+  <!-- estrutura de suporte -->
+  <rect x="170" y="45" width="50" height="85" fill="#1a2a4a"/>
+  <rect x="175" y="50" width="8" height="10" fill="#f5a623" opacity=".5"/>
+  <rect x="190" y="50" width="8" height="10" fill="#f5a623" opacity=".4"/>
+  <rect x="175" y="68" width="8" height="10" fill="#f5a623" opacity=".5"/>
+  <!-- chaminés com fumaça -->
+  <rect x="260" y="25" width="14" height="95" fill="#1a2a4a"/>
+  <rect x="285" y="35" width="12" height="85" fill="#152240"/>
+  <ellipse cx="267" cy="20" rx="12" ry="8" fill="#555" opacity=".6"/>
+  <ellipse cx="291" cy="30" rx="10" ry="7" fill="#666" opacity=".5"/>
+  <!-- trilho com produto -->
+  <line x1="0" y1="135" x2="340" y2="135" stroke="#555" stroke-width="2"/>
+  <rect x="220" y="118" width="60" height="18" rx="2" fill="#2a4a8a"/>
+  <circle cx="232" cy="136" r="5" fill="#333"/>
+  <circle cx="268" cy="136" r="5" fill="#333"/>
+  <text x="10" y="160" font-family="Arial" font-size="11" font-weight="bold" fill="#74b9d8">⚙️ SIDERÚRGICA</text>
+</svg>`
+  },
+  {
+    num:"03", nome:"Têxtil", pais:"🇧🇷 Brasil — SP, SC, CE",
+    tipo:"Bens de Consumo", corTipo:"2d9b6f",
+    produto:"Tecidos, fios, roupas, tapetes, lençóis",
+    materia:"Algodão, linho, poliéster, lã, seda",
+    setor:"Secundário",
+    desc:"Transforma fibras naturais ou sintéticas em fios, tecidos e roupas. É uma das indústrias mais antigas do mundo — foi a primeira a ser mecanizada na Revolução Industrial.",
+    curiosidade:"O Brasil é o maior produtor de algodão da América do Sul! A indústria têxtil emprega mais de 1,5 milhão de pessoas no país.",
+    corFundo:"0a2a18", corNome:"52b788",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#0a2a18"/>
+  <rect y="130" width="340" height="40" fill="#061a0e"/>
+  <!-- bobinas de fio -->
+  <rect x="20" y="60" width="22" height="60" rx="11" fill="#4a8a5a"/><rect x="26" y="55" width="10" height="10" rx="5" fill="#3a7a4a"/><rect x="26" y="115" width="10" height="10" rx="5" fill="#3a7a4a"/>
+  <rect x="55" y="50" width="22" height="75" rx="11" fill="#3a7a6a"/><rect x="61" y="45" width="10" height="10" rx="5" fill="#2a6a5a"/><rect x="61" y="115" width="10" height="10" rx="5" fill="#2a6a5a"/>
+  <rect x="90" y="58" width="22" height="65" rx="11" fill="#5a9a6a"/><rect x="96" y="53" width="10" height="10" rx="5" fill="#4a8a5a"/><rect x="96" y="113" width="10" height="10" rx="5" fill="#4a8a5a"/>
+  <!-- tear industrial -->
+  <rect x="130" y="30" width="130" height="100" rx="4" fill="#1a3a2a"/>
+  <!-- grade do tear -->
+  <line x1="140" y1="40" x2="140" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <line x1="155" y1="40" x2="155" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <line x1="170" y1="40" x2="170" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <line x1="185" y1="40" x2="185" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <line x1="200" y1="40" x2="200" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <line x1="215" y1="40" x2="215" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <line x1="230" y1="40" x2="230" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <line x1="245" y1="40" x2="245" y2="120" stroke="#52b788" stroke-width="1" opacity=".5"/>
+  <!-- tecido saindo (listras) -->
+  <rect x="132" y="55" width="126" height="5" fill="#2ecc71" opacity=".5"/>
+  <rect x="132" y="65" width="126" height="5" fill="#27ae60" opacity=".5"/>
+  <rect x="132" y="75" width="126" height="5" fill="#f5a623" opacity=".4"/>
+  <rect x="132" y="85" width="126" height="5" fill="#2ecc71" opacity=".5"/>
+  <rect x="132" y="95" width="126" height="5" fill="#27ae60" opacity=".4"/>
+  <!-- rolo de tecido saindo -->
+  <rect x="270" y="55" width="40" height="75" rx="4" fill="#2a5a3a"/>
+  <rect x="286" y="50" width="8" height="10" rx="4" fill="#1a4a2a"/>
+  <rect x="286" y="120" width="8" height="10" rx="4" fill="#1a4a2a"/>
+  <!-- algodão decorativo -->
+  <ellipse cx="40" cy="20" rx="18" ry="12" fill="white" opacity=".8"/>
+  <ellipse cx="70" cy="15" rx="15" ry="10" fill="white" opacity=".7"/>
+  <ellipse cx="100" cy="22" rx="14" ry="9" fill="white" opacity=".8"/>
+  <text x="10" y="160" font-family="Arial" font-size="11" font-weight="bold" fill="#52b788">🧵 INDÚSTRIA TÊXTIL</text>
+</svg>`
+  },
+  {
+    num:"04", nome:"Alimentícia", pais:"🇧🇷 Brasil — SP, PR, RS, MG",
+    tipo:"Bens de Consumo", corTipo:"e85a00",
+    produto:"Alimentos processados, bebidas, laticínios, carnes",
+    materia:"Produtos agrícolas: grãos, leite, carne, frutas",
+    setor:"Secundário",
+    desc:"Transforma produtos do campo (soja, trigo, leite, carne) em alimentos processados para consumo. É a maior indústria do Brasil em faturamento e emprego.",
+    curiosidade:"O Brasil é o maior exportador de proteína animal do mundo! A JBS, empresa brasileira, é a maior processadora de carnes do planeta.",
+    corFundo:"3d1a00", corNome:"f5a623",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#3d1a00"/>
+  <rect y="120" width="340" height="50" fill="#2a1000"/>
+  <!-- esteira com alimentos -->
+  <rect x="0" y="90" width="340" height="8" fill="#5a3a10"/>
+  <rect x="0" y="98" width="340" height="4" fill="#4a2a08"/>
+  <!-- potes/latas na esteira -->
+  <rect x="20" y="70" width="28" height="22" rx="4" fill="#e85a00"/><rect x="22" y="66" width="24" height="6" rx="2" fill="#c84a00"/>
+  <rect x="65" y="72" width="22" height="20" rx="3" fill="#f5a623"/><rect x="67" y="68" width="18" height="6" rx="2" fill="#d4891a"/>
+  <rect x="105" y="68" width="26" height="24" rx="4" fill="#52b788"/><rect x="108" y="64" width="20" height="6" rx="2" fill="#3a8a5a"/>
+  <rect x="148" y="70" width="24" height="22" rx="3" fill="#4a90d9"/><rect x="150" y="66" width="20" height="6" rx="2" fill="#2a7abf"/>
+  <rect x="190" y="72" width="22" height="20" rx="3" fill="#e85a00"/><rect x="192" y="68" width="18" height="6" rx="2" fill="#c84a00"/>
+  <rect x="228" y="68" width="26" height="24" rx="4" fill="#f5a623"/><rect x="231" y="64" width="20" height="6" rx="2" fill="#d4891a"/>
+  <!-- máquina enlatadora -->
+  <rect x="270" y="30" width="60" height="75" rx="4" fill="#2a1a08"/>
+  <rect x="280" y="40" width="18" height="14" fill="#f5a623" opacity=".4"/>
+  <rect x="304" y="40" width="18" height="14" fill="#f5a623" opacity=".3"/>
+  <rect x="280" y="60" width="18" height="14" fill="#f5a623" opacity=".4"/>
+  <rect x="304" y="60" width="18" height="14" fill="#f5a623" opacity=".3"/>
+  <!-- ingredientes no fundo -->
+  <circle cx="40" cy="30" r="18" fill="#c84a00" opacity=".6"/><!-- tomate -->
+  <ellipse cx="90" cy="28" rx="16" ry="12" fill="#f9e08a" opacity=".7"/><!-- trigo -->
+  <ellipse cx="135" cy="32" rx="15" ry="10" fill="#5a9a38" opacity=".7"/><!-- folha -->
+  <circle cx="175" cy="28" r="15" fill="#f5a623" opacity=".6"/><!-- laranja -->
+  <ellipse cx="215" cy="30" rx="18" ry="10" fill="white" opacity=".5"/><!-- leite -->
+  <text x="10" y="160" font-family="Arial" font-size="11" font-weight="bold" fill="#f5a623">🥫 INDÚSTRIA ALIMENTÍCIA</text>
+</svg>`
+  },
+  {
+    num:"05", nome:"Automobilística", pais:"🇧🇷 Brasil — ABC Paulista / SP",
+    tipo:"Bens de Consumo Duráveis", corTipo:"4a90d9",
+    produto:"Carros, caminhões, ônibus, tratores, motos",
+    materia:"Aço, alumínio, vidro, borracha, plástico, cobre",
+    setor:"Secundário",
+    desc:"Monta veículos a partir de centenas de peças produzidas por outras indústrias. O Brasil é o maior produtor de automóveis da América do Sul.",
+    curiosidade:"Uma fábrica de carros usa peças de centenas de fornecedores diferentes! A montagem de um carro dura em média 18 horas numa fábrica moderna.",
+    corFundo:"0a1a3d", corNome:"74b9d8",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#0a1a3d"/>
+  <rect y="125" width="340" height="45" fill="#050d1a"/>
+  <!-- linha de montagem -->
+  <rect x="0" y="105" width="340" height="6" fill="#1a2a5a"/>
+  <!-- carro 1 (em montagem, sem rodas) -->
+  <rect x="15" y="78" width="65" height="30" rx="5" fill="#2a4a8a"/>
+  <rect x="25" y="62" width="40" height="20" rx="4" fill="#1a3a7a"/>
+  <!-- carro 2 (mais completo) -->
+  <rect x="110" y="72" width="75" height="34" rx="5" fill="#2d6a9a"/>
+  <rect x="122" y="55" width="45" height="22" rx="4" fill="#1a5a8a"/>
+  <circle cx="125" cy="108" r="10" fill="#333" stroke="#555" stroke-width="2"/>
+  <circle cx="170" cy="108" r="10" fill="#333" stroke="#555" stroke-width="2"/>
+  <!-- carro 3 (finalizado) -->
+  <rect x="218" y="68" width="85" height="38" rx="6" fill="#3d7abf"/>
+  <rect x="230" y="50" width="55" height="24" rx="5" fill="#2d6aaf"/>
+  <circle cx="232" cy="108" r="12" fill="#333" stroke="#888" stroke-width="2"/>
+  <circle cx="290" cy="108" r="12" fill="#333" stroke="#888" stroke-width="2"/>
+  <!-- vidros do carro finalizado -->
+  <rect x="234" y="53" width="20" height="18" rx="2" fill="#87ceeb" opacity=".5"/>
+  <rect x="258" y="53" width="22" height="18" rx="2" fill="#87ceeb" opacity=".5"/>
+  <!-- robôs industriais -->
+  <rect x="80" y="40" width="10" height="40" fill="#2a3a5a"/>
+  <rect x="72" y="40" width="26" height="8" rx="2" fill="#1a2a4a"/>
+  <circle cx="85" cy="38" r="6" fill="#4a90d9" opacity=".8"/>
+  <rect x="190" y="35" width="10" height="45" fill="#2a3a5a"/>
+  <rect x="182" y="35" width="26" height="8" rx="2" fill="#1a2a4a"/>
+  <circle cx="195" cy="33" r="6" fill="#4a90d9" opacity=".8"/>
+  <!-- peças no chão -->
+  <circle cx="30" cy="140" r="6" fill="#555"/><circle cx="50" cy="140" r="6" fill="#555"/>
+  <rect x="65" y="135" width="20" height="10" rx="2" fill="#3a5a8a"/>
+  <text x="10" y="163" font-family="Arial" font-size="11" font-weight="bold" fill="#74b9d8">🚗 AUTOMOBILÍSTICA</text>
+</svg>`
+  },
+  {
+    num:"06", nome:"Química / Petroquímica", pais:"🇧🇷 Brasil — Camaçari / BA · Cubatão / SP",
+    tipo:"Indústria de Base", corTipo:"c8a870",
+    produto:"Plásticos, fertilizantes, tintas, combustíveis, resinas",
+    materia:"Petróleo, gás natural, sal, minérios",
+    setor:"Secundário",
+    desc:"Transforma petróleo e gás em produtos usados por todas as outras indústrias — plásticos, combustíveis, tintas e fertilizantes. Sem ela, quase nada funcionaria.",
+    curiosidade:"O polo petroquímico de Camaçari (BA) é o maior da América Latina! Praticamente tudo que você usa tem componente químico: roupa, celular, comida.",
+    corFundo:"2a1a00", corNome:"c8a870",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#2a1a00"/>
+  <rect y="115" width="340" height="55" fill="#1a1000"/>
+  <!-- tubulações complexas -->
+  <line x1="20" y1="60" x2="100" y2="60" stroke="#c8a870" stroke-width="6" stroke-linecap="round"/>
+  <line x1="100" y1="60" x2="100" y2="100" stroke="#c8a870" stroke-width="6" stroke-linecap="round"/>
+  <line x1="100" y1="100" x2="180" y2="100" stroke="#c8a870" stroke-width="6" stroke-linecap="round"/>
+  <line x1="180" y1="100" x2="180" y2="50" stroke="#c8a870" stroke-width="6" stroke-linecap="round"/>
+  <line x1="180" y1="50" x2="260" y2="50" stroke="#c8a870" stroke-width="6" stroke-linecap="round"/>
+  <line x1="260" y1="50" x2="260" y2="90" stroke="#c8a870" stroke-width="6" stroke-linecap="round"/>
+  <line x1="260" y1="90" x2="320" y2="90" stroke="#c8a870" stroke-width="6" stroke-linecap="round"/>
+  <!-- tubos menores -->
+  <line x1="60" y1="60" x2="60" y2="115" stroke="#888" stroke-width="4"/>
+  <line x1="140" y1="80" x2="140" y2="115" stroke="#888" stroke-width="4"/>
+  <line x1="220" y1="70" x2="220" y2="115" stroke="#888" stroke-width="4"/>
+  <line x1="300" y1="90" x2="300" y2="115" stroke="#888" stroke-width="4"/>
+  <!-- torres de destilação -->
+  <rect x="10" y="25" width="22" height="90" rx="4" fill="#3a2a10"/>
+  <rect x="14" y="10" width="14" height="20" rx="2" fill="#2a1a08"/>
+  <rect x="155" y="18" width="25" height="97" rx="4" fill="#3a2a10"/>
+  <rect x="159" y="5" width="16" height="18" rx="2" fill="#2a1a08"/>
+  <rect x="295" y="28" width="22" height="87" rx="4" fill="#3a2a10"/>
+  <!-- fumaça/vapor colorido -->
+  <ellipse cx="21" cy="8" rx="12" ry="8" fill="#888" opacity=".5"/>
+  <ellipse cx="167" cy="2" rx="14" ry="9" fill="#aaa" opacity=".4"/>
+  <ellipse cx="306" cy="24" rx="12" ry="8" fill="#888" opacity=".5"/>
+  <!-- válvulas -->
+  <circle cx="100" cy="80" r="7" fill="#f5a623" opacity=".8"/>
+  <circle cx="180" cy="75" r="7" fill="#f5a623" opacity=".7"/>
+  <circle cx="260" cy="70" r="7" fill="#f5a623" opacity=".8"/>
+  <text x="10" y="158" font-family="Arial" font-size="10" font-weight="bold" fill="#c8a870">🧪 QUÍMICA / PETROQUÍMICA</text>
+</svg>`
+  },
+];
+
+const industriasMundo = [
+  {
+    num:"07", nome:"Farmacêutica", pais:"🇺🇸 EUA · 🇨🇭 Suíça · 🇩🇪 Alemanha",
+    tipo:"Alta Tecnologia", corTipo:"7c3aed",
+    produto:"Medicamentos, vacinas, antibióticos, suplementos",
+    materia:"Princípios ativos, sais minerais, extratos vegetais",
+    setor:"Secundário / Terciário",
+    desc:"Pesquisa, desenvolve e produz medicamentos que salvam vidas. Exige laboratórios de altíssima precisão e anos de pesquisa científica antes de um remédio chegar às farmácias.",
+    curiosidade:"Desenvolver um novo remédio custa em média 2 bilhões de dólares e leva cerca de 12 anos de pesquisa! O Brasil tem um polo farmacêutico em Anápolis (GO).",
+    corFundo:"1a0a2a", corNome:"c4b5fd",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#1a0a2a"/>
+  <rect y="120" width="340" height="50" fill="#100818"/>
+  <!-- laboratório -->
+  <rect x="30" y="40" width="280" height="80" rx="6" fill="#1a0a2a" stroke="#7c3aed" stroke-width="1.5" opacity=".5"/>
+  <!-- bancada -->
+  <rect x="40" y="90" width="260" height="12" rx="3" fill="#2a1a3d"/>
+  <!-- frascos de remédio -->
+  <rect x="50" y="62" width="18" height="30" rx="4" fill="#4a90d9" opacity=".8"/>
+  <rect x="53" y="57" width="12" height="8" rx="2" fill="#2a70bf" opacity=".8"/>
+  <rect x="82" y="55" width="22" height="37" rx="5" fill="#7c3aed" opacity=".8"/>
+  <rect x="86" y="49" width="14" height="9" rx="2" fill="#5a20c0" opacity=".8"/>
+  <rect x="118" y="60" width="20" height="32" rx="4" fill="#2d9b6f" opacity=".8"/>
+  <rect x="121" y="54" width="14" height="9" rx="2" fill="#1a7a50" opacity=".8"/>
+  <rect x="152" y="58" width="16" height="34" rx="4" fill="#e85a00" opacity=".8"/>
+  <rect x="155" y="52" width="10" height="8" rx="2" fill="#c84000"/>
+  <!-- cápsulas -->
+  <ellipse cx="210" cy="75" rx="20" ry="8" fill="#f5a623" opacity=".8"/>
+  <ellipse cx="248" cy="72" rx="18" ry="7" fill="#4a90d9" opacity=".7"/>
+  <ellipse cx="282" cy="76" rx="16" ry="7" fill="#7c3aed" opacity=".8"/>
+  <!-- microscópio -->
+  <rect x="300" y="35" width="20" height="60" fill="#2a1a3d"/>
+  <ellipse cx="310" cy="33" rx="12" ry="8" fill="#1a0a2a" stroke="#7c3aed" stroke-width="1.5"/>
+  <circle cx="310" cy="25" r="7" fill="#4a90d9" opacity=".6"/>
+  <!-- molécula decorativa -->
+  <circle cx="50" cy="25" r="8" fill="#7c3aed" opacity=".7"/>
+  <circle cx="80" cy="18" r="6" fill="#4a90d9" opacity=".6"/>
+  <circle cx="110" cy="28" r="7" fill="#2d9b6f" opacity=".6"/>
+  <line x1="58" y1="22" x2="74" y2="20" stroke="#c4b5fd" stroke-width="1.5" opacity=".6"/>
+  <line x1="86" y1="22" x2="104" y2="26" stroke="#c4b5fd" stroke-width="1.5" opacity=".6"/>
+  <text x="10" y="158" font-family="Arial" font-size="11" font-weight="bold" fill="#c4b5fd">💊 FARMACÊUTICA</text>
+</svg>`
+  },
+  {
+    num:"08", nome:"Eletroeletrônica", pais:"🇰🇷 Coreia do Sul · 🇹🇼 Taiwan · 🇧🇷 Manaus",
+    tipo:"Alta Tecnologia", corTipo:"2d9b6f",
+    produto:"Celulares, computadores, chips, TVs, eletrodomésticos",
+    materia:"Silício, cobre, lítio, ouro, terras-raras",
+    setor:"Secundário / Terciário",
+    desc:"Produz equipamentos eletrônicos usando chips semicondutores. É a indústria mais estratégica do século XXI — sem chips, nada funciona: carros, aviões, celulares ou computadores.",
+    curiosidade:"A Zona Franca de Manaus (AM) é o maior polo eletroeletrônico do Brasil! Lá são montados a maioria dos celulares, TVs e motos do país.",
+    corFundo:"0a1a18", corNome:"52b788",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#0a1a18"/>
+  <rect y="115" width="340" height="55" fill="#050d0e"/>
+  <!-- placa de circuito (PCB) -->
+  <rect x="30" y="30" width="200" height="110" rx="4" fill="#0d2a20" stroke="#2d9b6f" stroke-width="1.5"/>
+  <!-- trilhas do circuito -->
+  <line x1="50" y1="50" x2="120" y2="50" stroke="#2d9b6f" stroke-width="2.5"/>
+  <line x1="120" y1="50" x2="120" y2="90" stroke="#2d9b6f" stroke-width="2.5"/>
+  <line x1="120" y1="90" x2="80" y2="90" stroke="#2d9b6f" stroke-width="2.5"/>
+  <line x1="80" y1="90" x2="80" y2="130" stroke="#2d9b6f" stroke-width="2.5"/>
+  <line x1="160" y1="50" x2="200" y2="50" stroke="#52b788" stroke-width="2"/>
+  <line x1="200" y1="50" x2="200" y2="110" stroke="#52b788" stroke-width="2"/>
+  <line x1="140" y1="90" x2="200" y2="90" stroke="#52b788" stroke-width="2"/>
+  <line x1="140" y1="70" x2="140" y2="110" stroke="#2d9b6f" stroke-width="2"/>
+  <!-- chips/componentes -->
+  <rect x="55" y="55" width="30" height="20" rx="2" fill="#1a4a3a" stroke="#52b788" stroke-width="1"/>
+  <rect x="60" y="59" width="5" height="4" fill="#2d9b6f" opacity=".8"/>
+  <rect x="68" y="59" width="5" height="4" fill="#2d9b6f" opacity=".8"/>
+  <rect x="76" y="59" width="5" height="4" fill="#2d9b6f" opacity=".8"/>
+  <rect x="60" y="65" width="5" height="4" fill="#52b788" opacity=".7"/>
+  <rect x="68" y="65" width="5" height="4" fill="#52b788" opacity=".7"/>
+  <rect x="150" y="95" width="35" height="25" rx="2" fill="#1a4a3a" stroke="#52b788" stroke-width="1"/>
+  <rect x="155" y="100" width="5" height="5" fill="#2d9b6f" opacity=".8"/>
+  <rect x="163" y="100" width="5" height="5" fill="#f5a623" opacity=".8"/>
+  <rect x="171" y="100" width="5" height="5" fill="#2d9b6f" opacity=".8"/>
+  <!-- celular (produto final) -->
+  <rect x="250" y="25" width="70" height="120" rx="10" fill="#1a2a2a" stroke="#2d9b6f" stroke-width="2"/>
+  <rect x="258" y="38" width="54" height="88" rx="3" fill="#0d1a1a"/>
+  <!-- tela do celular -->
+  <rect x="260" y="40" width="50" height="84" rx="2" fill="#052018"/>
+  <rect x="265" y="46" width="40" height="30" rx="2" fill="#0a3028" opacity=".8"/>
+  <circle cx="264" cy="78" r="4" fill="#2d9b6f" opacity=".6"/>
+  <rect x="271" y="75" width="30" height="3" rx="1" fill="#2d9b6f" opacity=".5"/>
+  <rect x="271" y="81" width="22" height="3" rx="1" fill="#2d9b6f" opacity=".4"/>
+  <circle cx="285" cy="118" r="8" fill="#1a3a2a" stroke="#2d9b6f" stroke-width="1.5"/>
+  <text x="10" y="158" font-family="Arial" font-size="10" font-weight="bold" fill="#52b788">💻 ELETROELETRÔNICA</text>
+</svg>`
+  },
+  {
+    num:"09", nome:"Aeroespacial", pais:"🇧🇷 Embraer/SP · 🇺🇸 Boeing · 🇫🇷 Airbus",
+    tipo:"Alta Tecnologia", corTipo:"4a90d9",
+    produto:"Aviões, foguetes, satélites, drones militares",
+    materia:"Liga de alumínio, titânio, fibra de carbono, eletrônicos",
+    setor:"Secundário",
+    desc:"Projeta e fabrica aeronaves e equipamentos espaciais com altíssima precisão. O Brasil tem a Embraer, terceira maior fabricante de aviões comerciais do mundo!",
+    curiosidade:"A Embraer, fundada em São José dos Campos (SP), exporta aviões para mais de 80 países! Seus aviões são montados com mais de 3 milhões de peças diferentes.",
+    corFundo:"0a1528", corNome:"87ceeb",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#0a1528"/>
+  <rect y="130" width="340" height="40" fill="#050d18"/>
+  <!-- avião no galpão -->
+  <rect x="10" y="40" width="320" height="90" rx="4" fill="#0d2040" stroke="#4a90d9" stroke-width="1" opacity=".5"/>
+  <!-- fuselagem do avião -->
+  <ellipse cx="180" cy="95" rx="150" ry="28" fill="#1a3a6a"/>
+  <!-- nariz -->
+  <ellipse cx="38" cy="95" rx="25" ry="18" fill="#2d5a9a"/>
+  <!-- cauda -->
+  <polygon points="310,80 340,55 340,115" fill="#2d5a9a"/>
+  <!-- asa superior -->
+  <polygon points="130,90 230,90 270,65 130,75" fill="#1a4a8a"/>
+  <!-- janelas do avião -->
+  <circle cx="70" cy="92" r="6" fill="#87ceeb" opacity=".6"/>
+  <circle cx="92" cy="92" r="6" fill="#87ceeb" opacity=".6"/>
+  <circle cx="114" cy="92" r="6" fill="#87ceeb" opacity=".6"/>
+  <circle cx="136" cy="92" r="6" fill="#87ceeb" opacity=".5"/>
+  <circle cx="158" cy="92" r="6" fill="#87ceeb" opacity=".6"/>
+  <circle cx="180" cy="92" r="6" fill="#87ceeb" opacity=".5"/>
+  <circle cx="202" cy="92" r="6" fill="#87ceeb" opacity=".6"/>
+  <!-- turbinas -->
+  <ellipse cx="150" cy="113" rx="25" ry="10" fill="#1a3060"/>
+  <ellipse cx="210" cy="113" rx="20" ry="8" fill="#1a3060"/>
+  <!-- andaime de montagem -->
+  <line x1="20" y1="40" x2="20" y2="130" stroke="#555" stroke-width="2"/>
+  <line x1="320" y1="40" x2="320" y2="130" stroke="#555" stroke-width="2"/>
+  <line x1="20" y1="70" x2="55" y2="70" stroke="#555" stroke-width="2"/>
+  <line x1="320" y1="70" x2="285" y2="70" stroke="#555" stroke-width="2"/>
+  <!-- operários -->
+  <rect x="40" y="55" width="6" height="18" fill="#2a3a5a" opacity=".8"/>
+  <rect x="295" y="55" width="6" height="18" fill="#2a3a5a" opacity=".8"/>
+  <!-- céu com estrelas -->
+  <rect y="0" width="340" height="42" fill="#050d18"/>
+  <circle cx="50" cy="15" r="2" fill="white" opacity=".8"/>
+  <circle cx="130" cy="10" r="2" fill="white" opacity=".7"/>
+  <circle cx="220" cy="18" r="2" fill="white" opacity=".8"/>
+  <circle cx="300" cy="12" r="2" fill="white" opacity=".7"/>
+  <text x="10" y="162" font-family="Arial" font-size="11" font-weight="bold" fill="#87ceeb">✈️ AEROESPACIAL</text>
+</svg>`
+  },
+  {
+    num:"10", nome:"Energia Renovável", pais:"🌍 Global — Brasil, China, EUA, Europa",
+    tipo:"Alta Tecnologia / Serviços", corTipo:"2d9b6f",
+    produto:"Energia solar, eólica, hidrelétrica, de biomassa",
+    materia:"Sol, vento, água, bagaço de cana, silício",
+    setor:"Secundário / Terciário",
+    desc:"Produz energia limpa a partir de fontes renováveis. O Brasil é líder mundial em energia renovável — mais de 80% da nossa eletricidade vem de fontes limpas!",
+    curiosidade:"O Brasil tem a maior usina hidrelétrica do mundo em capacidade instalada: Itaipu (PR/PY)! E o Nordeste é um dos melhores lugares do mundo para energia eólica.",
+    corFundo:"061a0e", corNome:"52b788",
+    svg:`<svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg">
+  <rect width="340" height="170" fill="#061a0e"/>
+  <rect y="120" width="340" height="50" fill="#030d07"/>
+  <!-- sol central -->
+  <circle cx="170" cy="55" r="30" fill="#f5a623" opacity=".8"/>
+  <circle cx="170" cy="55" r="22" fill="#f9e08a" opacity=".9"/>
+  <!-- raios do sol -->
+  <line x1="170" y1="15" x2="170" y2="25" stroke="#f5a623" stroke-width="3"/>
+  <line x1="170" y1="85" x2="170" y2="95" stroke="#f5a623" stroke-width="3"/>
+  <line x1="130" y1="55" x2="140" y2="55" stroke="#f5a623" stroke-width="3"/>
+  <line x1="200" y1="55" x2="210" y2="55" stroke="#f5a623" stroke-width="3"/>
+  <line x1="142" y1="27" x2="149" y2="34" stroke="#f5a623" stroke-width="2.5"/>
+  <line x1="192" y1="77" x2="199" y2="84" stroke="#f5a623" stroke-width="2.5"/>
+  <line x1="142" y1="83" x2="149" y2="76" stroke="#f5a623" stroke-width="2.5"/>
+  <line x1="192" y1="33" x2="199" y2="26" stroke="#f5a623" stroke-width="2.5"/>
+  <!-- painéis solares -->
+  <rect x="15" y="85" width="80" height="40" rx="3" fill="#1a3a5a"/>
+  <line x1="15" y1="98" x2="95" y2="98" stroke="#4a90d9" stroke-width="1"/>
+  <line x1="15" y1="111" x2="95" y2="111" stroke="#4a90d9" stroke-width="1"/>
+  <line x1="35" y1="85" x2="35" y2="125" stroke="#4a90d9" stroke-width="1"/>
+  <line x1="55" y1="85" x2="55" y2="125" stroke="#4a90d9" stroke-width="1"/>
+  <line x1="75" y1="85" x2="75" y2="125" stroke="#4a90d9" stroke-width="1"/>
+  <!-- turbinas eólicas -->
+  <line x1="250" y1="30" x2="250" y2="130" stroke="#555" stroke-width="4"/>
+  <!-- pás da turbina -->
+  <line x1="250" y1="55" x2="230" y2="25" stroke="#2d9b6f" stroke-width="5" stroke-linecap="round"/>
+  <line x1="250" y1="55" x2="270" y2="28" stroke="#2d9b6f" stroke-width="5" stroke-linecap="round"/>
+  <line x1="250" y1="55" x2="278" y2="70" stroke="#2d9b6f" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="250" cy="55" r="7" fill="#52b788"/>
+  <!-- segunda turbina menor -->
+  <line x1="300" y1="40" x2="300" y2="130" stroke="#444" stroke-width="3"/>
+  <line x1="300" y1="65" x2="285" y2="42" stroke="#2d9b6f" stroke-width="4" stroke-linecap="round"/>
+  <line x1="300" y1="65" x2="315" y2="44" stroke="#2d9b6f" stroke-width="4" stroke-linecap="round"/>
+  <line x1="300" y1="65" x2="320" y2="76" stroke="#2d9b6f" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="300" cy="65" r="5" fill="#52b788"/>
+  <!-- fios elétricos -->
+  <path d="M95 100 Q170 90 250 55" stroke="#f5a623" stroke-width="1.5" fill="none" stroke-dasharray="4,3" opacity=".5"/>
+  <text x="10" y="160" font-family="Arial" font-size="10" font-weight="bold" fill="#52b788">☀️ ENERGIA RENOVÁVEL</text>
+</svg>`
+  },
+];
+
+// ─── RENDER ────────────────────────────────────────────────────
+function renderCard(ind) {
+  return `
+  <div class="ind-card">
+    <div class="ind-img" style="background:#${ind.corFundo}">
+      ${ind.svg}
+      <div class="ind-numero">${ind.num}</div>
+      <div class="ind-tipo-tag">${ind.tipo}</div>
+    </div>
+    <div class="ind-body">
+      <div class="ind-nome" style="color:#${ind.corNome}">${ind.nome}</div>
+      <div class="ind-info-grid">
+        <div class="ind-info-bloco">
+          <div class="ind-info-label">📍 País / Região</div>
+          <div class="ind-info-valor" style="font-size:.78rem">${ind.pais}</div>
+        </div>
+        <div class="ind-info-bloco">
+          <div class="ind-info-label">🏭 Setor</div>
+          <div class="ind-info-valor">${ind.setor}</div>
+        </div>
+        <div class="ind-info-bloco">
+          <div class="ind-info-label">📦 Produto</div>
+          <div class="ind-info-valor" style="font-size:.78rem">${ind.produto}</div>
+        </div>
+        <div class="ind-info-bloco">
+          <div class="ind-info-label">🪨 Matéria-Prima</div>
+          <div class="ind-info-valor" style="font-size:.78rem">${ind.materia}</div>
+        </div>
+      </div>
+      <div class="ind-desc">${ind.desc}</div>
+      <div class="ind-curiosidade">💡 <strong>Sabia que...</strong> ${ind.curiosidade}</div>
+    </div>
+  </div>`;
+}
+
+document.getElementById('grid-br').innerHTML    = industriasBR.map(renderCard).join('');
+document.getElementById('grid-mundo').innerHTML = industriasMundo.map(renderCard).join('');
+
+function abrirAba(id, btn) {
+  document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('btn-a'));
+  document.querySelectorAll('.btn:not(:last-child)').forEach(b => b.classList.add('btn-b'));
+  document.getElementById('aba-'+id).classList.add('ativa');
+  btn.classList.remove('btn-b');
+  btn.classList.add('btn-a');
+}
+</script>
+</body>
+</html>
